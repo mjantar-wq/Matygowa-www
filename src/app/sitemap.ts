@@ -27,7 +27,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   })
   return [
     ...STATIC.map((route) => entry(route)),
-    ...units.map((u) => entry('houses', u.slug, u.updatedAt)),
+    // apartamenty w budowie mają noindex (houses/[slug]/page.tsx), więc nie trafiają do mapy
+    ...units.filter((u) => u.status !== 'comingSoon').map((u) => entry('houses', u.slug, u.updatedAt)),
     ...news.map((n) => entry('news', n.slug, n.updatedAt)),
     ...attractions.filter((a) => a.slug).map((a) => entry('surroundings', a.slug!, a.updatedAt)),
     ...pages.map((p) => entry('documents', p.slug, p.updatedAt)),

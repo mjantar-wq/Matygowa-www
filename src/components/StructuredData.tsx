@@ -42,7 +42,8 @@ export async function StructuredData({ locale }: { locale: Locale }) {
 
 /** Dom albo apartament jako VacationRental w osadzie (koncepcja F6). */
 export function UnitStructuredData({ unit, locale }: { unit: Unit; locale: Locale }) {
-  const images = [unit.hero, ...(unit.gallery ?? [])].map(imageOf).filter(Boolean)
+  // zdjęcie główne bywa też w galerii: każdy adres raz
+  const images = [...new Set([unit.hero, ...(unit.gallery ?? [])].map(imageOf).filter(Boolean))]
   return (
     <JsonLd
       data={{
@@ -116,6 +117,19 @@ export function FaqStructuredData({ items }: { items: { question: string; answer
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
         mainEntity: entries.map((i) => ({ '@type': 'Question', name: i.question, acceptedAnswer: { '@type': 'Answer', text: i.answer } })),
+      }}
+    />
+  )
+}
+
+/** Okruszki (Strona główna → lista → podstrona) dla wyników Google; ostatni element bez adresu zgodnie z zaleceniami. */
+export function BreadcrumbStructuredData({ items }: { items: { name: string; path?: string }[] }) {
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, ...(item.path ? { item: absolute(item.path) } : {}) })),
       }}
     />
   )

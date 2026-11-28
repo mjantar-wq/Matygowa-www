@@ -39,7 +39,7 @@ export const DEFAULT_OG_IMAGE = '/og.jpg'
  * Tytuł z nazwą osady (np. z content/seo-pages.json) nie dostaje jej drugi raz z szablonu w layoucie;
  * strona bez tytułu i opisu dziedziczy domyślne z Ustawień strony.
  */
-export async function buildMetadata(locale: Locale, route: RouteKey, opts: { title?: string | null; description?: string | null; seo?: Seo; slug?: string; image?: Image }): Promise<Metadata> {
+export async function buildMetadata(locale: Locale, route: RouteKey, opts: { title?: string | null; description?: string | null; seo?: Seo; slug?: string; image?: Image; noindex?: boolean }): Promise<Metadata> {
   const settings = await getSettings(locale)
   const siteName = getDictionary(locale).siteName
   const title = opts.seo?.title || opts.title || undefined
@@ -50,6 +50,8 @@ export async function buildMetadata(locale: Locale, route: RouteKey, opts: { tit
   return {
     ...(title ? { title: title.includes(siteName) ? { absolute: title } : title } : {}),
     ...(description ? { description } : {}),
+    // strona jeszcze bez treści docelowej (np. apartament w budowie): link działa, ale wyszukiwarki jej nie indeksują
+    ...(opts.noindex ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: url,
       languages: { ...Object.fromEntries(ENABLED_LOCALES.map((l) => [l, href(l, route, opts.slug)])), 'x-default': href(DEFAULT_LOCALE, route, opts.slug) },

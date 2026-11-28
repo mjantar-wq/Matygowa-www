@@ -9,7 +9,7 @@ import { PhotoGallery } from '@/components/PhotoGallery'
 import Link from 'next/link'
 import { Placeholder } from '@/components/Placeholder'
 import { RichText } from '@/components/RichText'
-import { UnitStructuredData } from '@/components/StructuredData'
+import { BreadcrumbStructuredData, UnitStructuredData } from '@/components/StructuredData'
 import { href } from '@/i18n/routes'
 import { findBySlug, findMany, UNIT_ORDER } from '@/lib/cms'
 import { getProperty } from '@/lib/icecoldres'
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: SlugParams): Promise<Metadata
   const ctx = await pageContext(params)
   const { slug } = await params
   const unit = await findBySlug<Unit>('units', slug, ctx.locale)
-  return buildMetadata(ctx.locale, 'houses', { slug, title: unit?.name, description: unit?.tagline, seo: unit?.seo, image: unit?.hero })
+  return buildMetadata(ctx.locale, 'houses', { slug, title: unit?.name, description: unit?.tagline, seo: unit?.seo, image: unit?.hero, noindex: unit?.status === 'comingSoon' })
 }
 
 /** Strona domu albo apartamentu (koncepcja: Strona domu albo apartamentu). */
@@ -45,6 +45,7 @@ export default async function UnitPage({ params }: SlugParams) {
   return (
     <article>
       <UnitStructuredData unit={unit} locale={ctx.locale} />
+      <BreadcrumbStructuredData items={[{ name: t.nav.home, path: href(ctx.locale, 'home') }, { name: t.nav.houses, path: href(ctx.locale, 'houses') }, { name: unit.name }]} />
       <section className="mo-hero">
         <div className="mo-hero__media"><Media media={unit.hero} priority alt={peakViewAlt(unit, ctx.locale)} /></div>
         <div className="mo-container mo-hero__content">

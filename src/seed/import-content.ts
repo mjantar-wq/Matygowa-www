@@ -240,7 +240,7 @@ async function main() {
   // wpisy opublikowane w panelu (Michał, 26.10.2026: mają być widoczne na stronie testowej). Data z news.json, ale nie
   // z przyszłości (lista i mapa strony pomijają przyszłe daty); datę z przeszłości ustawioną w panelu import zostawia.
   const today = new Date().toISOString().slice(0, 10)
-  const covers: Record<string, string> = { 'apartamenty-wiosna-2027': 'V7_', 'ferie-2027': 'K9_' }
+  const covers: Record<string, string> = { 'apartamenty-wiosna-2027': 'V7_', 'ferie-2027': 'K9_', 'domek-na-narty-bialka-bukowina': 'K12_', 'ferie-w-tatrach-domek-z-sauna': 'W1_salon_kominek_3x2_foto', 'boze-narodzenie-i-sylwester-w-gorach': 'N2_', 'domki-gliczarow-gorny-kolo-zakopanego': 'S18_' }
   for (const n of want('news') && fs.existsSync(path.join(DIR, 'news.json')) ? (read('news.json') as Any[]) : []) {
     const found = await payload.find({ collection: 'news', where: { slug: { equals: n.slug } }, limit: 1, depth: 0, draft: true })
     const saved = found.docs[0]?.publishedAt

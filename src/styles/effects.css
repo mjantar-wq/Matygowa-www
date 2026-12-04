@@ -233,6 +233,16 @@ button.mo-panorama__marker { background: none; border: 0; padding: var(--space-2
 .mo-stage__svg[data-pan] svg { position: absolute; inset-block-end: var(--panorama-trawa); inset-inline-start: 0; block-size: var(--panorama-wys); inline-size: auto; max-inline-size: none; will-change: transform;
   /* lewy brzeg rysunku wtapia się w tło, gdy panorama odsuwa się spod kart */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8rem); mask-image: linear-gradient(90deg, transparent, #000 8rem); }
+/* Telefon: panorama przypięta wyżej (grań ok. 44 % wysokości ekranu), a nie od dolnej krawędzi, bo tam zasłaniał ją kafelek domku
+   (tytuł, zdjęcie i pasek „Zarezerwuj”). Pod grzbietem rysunek wtapia się w deseń zamiast pasa trawy. */
+@media (max-width: 767px) {
+  .mo-stage__svg[data-pan] { --panorama-trawa: 0px; --panorama-wys: min(34svh, 18rem); --panorama-grzbiet: 44svh; }
+  .mo-stage__svg[data-pan]::after { content: none; }
+  .mo-stage__svg[data-pan]::before { inset: 0; }
+  .mo-stage__svg[data-pan] svg { inset-block-end: auto; inset-block-start: calc(var(--panorama-grzbiet) - var(--panorama-wys));
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8rem), linear-gradient(180deg, #000 82%, transparent); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 8rem), linear-gradient(180deg, #000 82%, transparent); mask-composite: intersect; }
+}
 .mo-stage__svg .is-lit .accent { transform: scale(2.6); transform-box: fill-box; transform-origin: center; fill: var(--color-bursztyn); stroke: var(--color-bursztyn); }
 .mo-stage__svg .is-lit :is(text, .peak-name) { fill: var(--color-bursztyn-tekst); }
 .mo-stage__svg .is-lit { filter: drop-shadow(0 0 6px var(--color-bursztyn)); }

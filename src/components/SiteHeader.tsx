@@ -8,7 +8,10 @@ import { MenuAutoClose } from './MenuAutoClose'
 import { AmbienceSwitch } from './effects/AmbienceSwitch'
 
 /** Główne sekcje menu (koncepcja: Szkielet strony). Kontakt i FAQ (strona Przewodnik) są tylko na dolnej belce (Michał, 12.11.2026). */
-export const MAIN_NAV: RouteKey[] = ['houses', 'settlement', 'rituals', 'surroundings', 'gallery', 'offers', 'news']
+export const MAIN_NAV: RouteKey[] = ['houses', 'settlement', 'rituals', 'surroundings', 'gallery', 'offers', 'news', 'conditions']
+
+/** Pozycje menu widoczne tylko w jednej porze roku (przełącznik Zima / Lato; CSS: [data-tylko] w effects.css). */
+const SEASON_ONLY: Partial<Record<RouteKey, 'zima' | 'lato'>> = { conditions: 'zima' }
 
 export function SiteHeader({ locale, t, bookingHref }: { locale: Locale; t: Dictionary; bookingHref: string }) {
   return (
@@ -26,7 +29,7 @@ export function SiteHeader({ locale, t, bookingHref }: { locale: Locale; t: Dict
         </button>
         <nav aria-label={t.menu} className="mo-nav" id="menu-glowne" popover="auto">
           {MAIN_NAV.map((key) => (
-            <Link key={key} href={href(locale, key)} prefetch={false}>
+            <Link key={key} href={href(locale, key)} prefetch={false} data-tylko={SEASON_ONLY[key]}>
               {t.navMenu[key] ?? t.nav[key]}
             </Link>
           ))}

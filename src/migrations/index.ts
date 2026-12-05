@@ -46,7 +46,7 @@ import * as migration_20261119_100000_regulamin_anulowanie_2_dni from './2026111
 import * as migration_20261122_150000_adres_silnika_booking from './20261122_150000_adres_silnika_booking';
 import * as migration_20261124_090000_polityka_bez_hotres from './20261124_090000_polityka_bez_hotres';
 import * as migration_20261205_100000_posredni_woloszyn_szczyt from './20261205_100000_posredni_woloszyn_szczyt';
-import * as migration_20261205_120000_woloszyn_skrajny_2092 from './20261205_120000_woloszyn_skrajny_2092';
+import * as migration_20261205_120000_woloszyn_podpis_wraca from './20261205_120000_woloszyn_podpis_wraca';
 
 export const migrations = [
   {
@@ -270,8 +270,8 @@ export const migrations = [
     name: '20261205_100000_posredni_woloszyn_szczyt'
   },
   {
-    up: migration_20261205_120000_woloszyn_skrajny_2092.up,
-    down: migration_20261205_120000_woloszyn_skrajny_2092.down,
-    name: '20261205_120000_woloszyn_skrajny_2092'
+    up: migration_20261205_120000_woloszyn_podpis_wraca.up,
+    down: migration_20261205_120000_woloszyn_podpis_wraca.down,
+    name: '20261205_120000_woloszyn_podpis_wraca'
   },
 ];

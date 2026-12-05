@@ -45,6 +45,7 @@ import * as migration_20261119_090000_regulamin_bez_przelewu from './20261119_09
 import * as migration_20261119_100000_regulamin_anulowanie_2_dni from './20261119_100000_regulamin_anulowanie_2_dni';
 import * as migration_20261122_150000_adres_silnika_booking from './20261122_150000_adres_silnika_booking';
 import * as migration_20261124_090000_polityka_bez_hotres from './20261124_090000_polityka_bez_hotres';
+import * as migration_20261205_100000_posredni_woloszyn_szczyt from './20261205_100000_posredni_woloszyn_szczyt';
 
 export const migrations = [
   {
@@ -261,5 +262,10 @@ export const migrations = [
     up: migration_20261124_090000_polityka_bez_hotres.up,
     down: migration_20261124_090000_polityka_bez_hotres.down,
     name: '20261124_090000_polityka_bez_hotres'
+  },
+  {
+    up: migration_20261205_100000_posredni_woloszyn_szczyt.up,
+    down: migration_20261205_100000_posredni_woloszyn_szczyt.down,
+    name: '20261205_100000_posredni_woloszyn_szczyt'
   },
 ];

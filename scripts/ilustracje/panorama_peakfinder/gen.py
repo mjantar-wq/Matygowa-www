@@ -31,8 +31,25 @@ mid_d=sm(mid_d,5); near_d=sm(near,31)
 GW_D=(9000,14500); GW_AZ=(211.0,230.0); GW_TAPER=1.8; GW_DROP=1.6
 gw_raw=sm(ang[:,(d>=GW_D[0])&(d<GW_D[1])].max(1),3)   # lekko: wierzchołek ma zostać ostry
 def smooth01(t): t=np.clip(t,0,1); return t*t*(3-2*t)
+# Zarys Giewontu odwzorowany ze zrzutu PeakFindera 07.png (środek 222°, F=1693,6 px, CX=701,5, linia horyzontu y=426; te same stałe co w trace.py).
+# GW_B: grań masywu Giewontu (od lewego zbocza, przez poszarpany wierzchołek, po prawe zbocze); GW_A: ciemny garb z przodu (Krokiew, 1378 m).
+# Punkty (x, y) w pikselach zrzutu, odczytane z powiększenia 07.png.
+GW_B=[(470,387),(500,369),(520,360),(536,352),(550,348),(556,347),(570,345),(582,342),(590,340),(598,337),(610,333),(618,328),(624,322),(628,320),(630,319.6),(636,320),(640,318),(646,317),(650,315),(662,316.4),(670,317.6),(676,320),(682,327),(688,336),(692,342),(698,350),(704,358),(710,368),(716,374),(722,379)]
+GW_A=[(470,401),(492,408),(520,408),(550,385),(560,379.6),(566,379),(574,380),(582,377),(588.4,373.4),(600,379),(610,385),(622,392),(636,398),(650,401),(670,404),(690,412),(710,416),(730,428),(750,436),(760,442)]
+PF_F,PF_CX,PF_C,PF_CY=1693.6,701.5,222.0,426.0
+def pf_pts(pts):
+    out=[]
+    for px,py in pts:
+        th=math.atan((px-PF_CX)/PF_F); out.append((PF_C+math.degrees(th), math.degrees(math.atan((PF_CY-py)*math.cos(th)/PF_F))))
+    return out
+GW_B_AE=pf_pts(GW_B); GW_A_AE=pf_pts(GW_A)
 gw_w=smooth01((azs-GW_AZ[0])/GW_TAPER)*smooth01((GW_AZ[1]-azs)/GW_TAPER)   # 1 w środku okna, 0 poza nim
 gw_d=np.minimum(gw_raw-GW_DROP*(1-gw_w), far_d-0.02)
+_ba=np.array([p[0] for p in GW_B_AE]); _be=np.array([p[1] for p in GW_B_AE])
+_in=(azs>=_ba[0])&(azs<=_ba[-1])
+_wb=smooth01((azs-_ba[0])/0.5)*smooth01((_ba[-1]-azs)/0.8)   # miękkie przejście na brzegach zarysu
+_tb=np.interp(azs,_ba,_be)
+gw_d=np.where(_in,np.minimum(gw_d*(1-_wb)+_tb*_wb, far_d-0.02),gw_d)
 gw_k=int(np.argmax(np.where((azs>219.5)&(azs<222.0),gw_d,-9)))                  # wierzchołek Giewontu
 gw_on=gw_w>0.002                                                              # tam rysujemy warstwę
 
@@ -87,7 +104,7 @@ def poly(pts): return "M"+fmt(rdp(pts))
 
 def svg(variant):
     st=('.niebo{fill:var(--color-tlo)}.fill-far{fill:var(--color-tlo-2);stroke:var(--color-atrament);stroke-width:1.1;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
-        '.fill-giewont{fill:var(--color-tlo-2);stroke:none}.gs{stop-color:var(--color-atrament)}.line-giewont{fill:none;stroke:url(#g2-gw);stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}'
+        '.fill-giewont{fill:var(--color-tlo-2);stroke:none}.gs{stop-color:var(--color-atrament)}.line-giewont{fill:none;stroke:url(#g2-gw);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}.line-przod{fill:none;stroke:var(--color-atrament);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}'
         '.grzbiet-g{stroke-width:.8;opacity:.6}.fill-mid{fill:var(--color-poziomica);opacity:.35}.fill-near{fill:var(--color-poziomica);opacity:.7}'
         '.line{stroke:var(--color-atrament);stroke-width:1;fill:none;vector-effect:non-scaling-stroke}.accent{fill:var(--color-bursztyn)}'
         '.grzbiet{stroke:var(--color-atrament);fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}'
@@ -120,11 +137,12 @@ def svg(variant):
         gw_line=[(x,y(a)) for x,a,m in zip(xs,gw_d,gw_on&(gw_d>cover_t+0.05)) if m]
         gx0,gx1,gxs=gw_line[0][0],gw_line[-1][0],xs[gw_k]
         # kontur: wyraźny na obu zboczach aż do podstawy (jak na PeakFinderze), zanika dopiero na samych końcach
-        stops=[(gx0,0),(gx0+(gxs-gx0)*.25,.9),(gxs-30,1),(gxs+10,1),(gxs+120,.95),(gx1-(gx1-gxs)*.25,.9),(gx1,0)]
+        stops=[(gx0,0),(gx0+(gxs-gx0)*.12,.7),(gxs-30,.8),(gxs+10,.8),(gxs+120,.75),(gx1-(gx1-gxs)*.15,.7),(gx1,0)]   # na PF zarys masywu jest średnio ciemny; ciemny jest garb z przodu
         L.append('<defs><linearGradient id="g2-gw" gradientUnits="userSpaceOnUse" x1="%.1f" x2="%.1f" y1="0" y2="0">'%(gx0,gx1)+''.join('<stop offset="%.3f" stop-opacity="%s" class="gs"/>'%((x-gx0)/(gx1-gx0),o) for x,o in stops)+'</linearGradient></defs>')
         L.append(f'<g id="warstwa-giewont"><path class="fill-giewont" d="{path(gw_d,mask=gw_on)}"/>'
                  f'<g class="grzbiet grzbiet-g">'+''.join(f'<path d="{poly(s[::2]+[s[-1]])}"/>' for s in segs_g)+'</g>'
-                 f'<path class="line-giewont" d="{poly(gw_line)}"/></g>')
+                 f'<path class="line-giewont" d="{poly(gw_line)}"/>'
+                 f'<path class="line-przod" d="{poly([((a-AZ0)*PX,y(e)) for a,e in GW_A_AE if AZ0<a<AZ1])}"/></g>')
         L.append(f'<g id="warstwa-podhale"><path class="fill-mid" d="{path(mid_d)}"/></g>')
     L.append(f'<g id="warstwa-osada"><path class="fill-near" d="{path(near_d)}"/></g>')
     L.append('<g id="szczyty">')

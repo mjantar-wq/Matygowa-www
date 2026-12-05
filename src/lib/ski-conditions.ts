@@ -11,9 +11,9 @@ const TTL_S = 30 * 60
 
 export const STATIONS: Station[] = [
   { id: 'bialka', name: 'Białka Tatrzańska', place: { pl: 'Kotelnica, Kaniówka, Bania', en: 'Kotelnica, Kaniówka, Bania' }, lat: 49.385, lon: 20.112, url: 'https://www.bialkatatrzanska.pl/warunki-narciarskie' },
-  { id: 'kasprowy', name: 'Kasprowy Wierch', place: { pl: 'Zakopane, PKL', en: 'Zakopane, PKL' }, lat: 49.2318, lon: 19.9818, url: 'https://www.pkl.pl/koleje-i-wyciagi.html' },
   { id: 'jurgow', name: 'Jurgów Ski', place: { pl: 'Stok w Jurgowie', en: 'Slope in Jurgów' }, lat: 49.392, lon: 20.176, url: 'https://www.jurgowski.pl/' },
   { id: 'szymoszkowa', name: 'Polana Szymoszkowa', place: { pl: 'Zakopane', en: 'Zakopane' }, lat: 49.2787, lon: 19.9697, url: 'https://szymoszkowa.pl/trasy-narciarskie-zakopane/' },
+  { id: 'kasprowy', name: 'Kasprowy Wierch', place: { pl: 'Zakopane, PKL', en: 'Zakopane, PKL' }, lat: 49.2318, lon: 19.9818, url: 'https://www.pkl.pl/koleje-i-wyciagi.html' },
 ]
 
 const BERG = (id: string) => `https://api.skiportal.bergregions.pl/api/external/v1/widgets/${id}`

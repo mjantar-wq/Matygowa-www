@@ -1,11 +1,18 @@
 import type { Dictionary } from '@/i18n/dictionaries'
 import type { Locale } from '@/i18n/locales'
+import type { PageContext } from '@/lib/page'
 import type { StationData } from '@/lib/ski-conditions'
+import { ATTRACTION_SLUG } from '@/lib/ski-conditions-parse'
+import type { Attraction } from '@/payload-types'
+import { AttractionEntry } from './Attraction'
+import { StationPopup } from './effects/StationPopup'
 
 const fmt = (locale: Locale, d: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale === 'pl' ? 'pl-PL' : 'en-GB', { timeZone: 'Europe/Warsaw', ...opts }).format(new Date(d))
 
 /** Cztery karty ośrodków: wyciągi i trasy x/n, śnieg na stoku, śnieg z modelu i pogoda na trzy dni. */
-export function SkiConditions({ data, at, locale, t }: { data: StationData[]; at: string; locale: Locale; t: Dictionary['conditions'] }) {
+export function SkiConditions({ data, at, ctx, attractions }: { data: StationData[]; at: string; ctx: PageContext; attractions: Attraction[] }) {
+  const { locale, t: dict } = ctx
+  const t: Dictionary['conditions'] = dict.conditions
   return (
     <>
       <ul className="mo-warunki" role="list">
@@ -13,7 +20,16 @@ export function SkiConditions({ data, at, locale, t }: { data: StationData[]; at
           const snow = status?.snow ? (status.snow.min === status.snow.max ? `${status.snow.max} cm` : `${status.snow.min}–${status.snow.max} cm`) : t.snowNone
           return (
             <li key={station.id} className="mo-warunki__karta">
-              <h2 className="mo-h3">{station.name}</h2>
+              {(() => {
+                const a = attractions.find((x) => x.slug === ATTRACTION_SLUG[station.id])
+                return a ? (
+                  <StationPopup name={station.name} label={t.aboutPlace} closeLabel={dict.effects.close}>
+                    <AttractionEntry a={a} ctx={ctx} />
+                  </StationPopup>
+                ) : (
+                  <h2 className="mo-h3 mo-warunki__kop">{station.name}</h2>
+                )
+              })()}
               <p className="mo-warunki__miejsce">{station.place[locale === 'pl' ? 'pl' : 'en']}</p>
               {status ? (
                 <dl className="mo-warunki__liczby mo-warunki__liczby--trzy">
@@ -30,7 +46,9 @@ export function SkiConditions({ data, at, locale, t }: { data: StationData[]; at
                     <dt className="mo-label">{t.snowSlope}</dt>
                   </div>
                 </dl>
-              ) : null}
+              ) : (
+                <div aria-hidden="true" />
+              )}
               {forecast ? (
                 <>
                   <dl className="mo-warunki__liczby">
@@ -55,7 +73,12 @@ export function SkiConditions({ data, at, locale, t }: { data: StationData[]; at
                     ))}
                   </ol>
                 </>
-              ) : null}
+              ) : (
+                <>
+                  <div aria-hidden="true" />
+                  <div aria-hidden="true" />
+                </>
+              )}
               <p className="mo-warunki__zrodlo">
                 {status ? `${t.sourceOwn}. ` : `${t.sourceMissing} `}
                 <a href={station.url} target="_blank" rel="noopener">{t.check} →</a>

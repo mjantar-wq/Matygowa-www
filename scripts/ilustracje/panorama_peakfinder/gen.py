@@ -28,7 +28,7 @@ mid_d=sm(mid_d,5); near_d=sm(near,31)
 # Giewont: jako jedyny nie leży w linii grani Tatr. Z osady (ok. 13,8 km) jest niższy i bliższy niż Czerwone Wierchy
 # (15,6 km) i zasłania ich podnóże, więc dostaje własną warstwę: najwyższy kąt terenu w odległości 9–14,2 km,
 # w oknie azymutów wokół masywu, z łagodnym zejściem na brzegach okna.
-GW_D=(9000,14200); GW_AZ=(214.5,227.0); GW_TAPER=2.4; GW_DROP=2.0
+GW_D=(9000,14500); GW_AZ=(211.0,230.0); GW_TAPER=1.8; GW_DROP=1.6
 gw_raw=sm(ang[:,(d>=GW_D[0])&(d<GW_D[1])].max(1),3)   # lekko: wierzchołek ma zostać ostry
 def smooth01(t): t=np.clip(t,0,1); return t*t*(3-2*t)
 gw_w=smooth01((azs-GW_AZ[0])/GW_TAPER)*smooth01((GW_AZ[1]-azs)/GW_TAPER)   # 1 w środku okna, 0 poza nim
@@ -119,8 +119,8 @@ def svg(variant):
         L.append('</g>')
         gw_line=[(x,y(a)) for x,a,m in zip(xs,gw_d,gw_on&(gw_d>cover_t+0.05)) if m]
         gx0,gx1,gxs=gw_line[0][0],gw_line[-1][0],xs[gw_k]
-        # kontur: wyraźny do wierzchołka, za nim zanika (jak grań za szczytem na zrzucie z PeakFindera)
-        stops=[(gx0,0),(gx0+(gxs-gx0)*.45,.85),(gxs-30,1),(gxs+10,1),(gxs+70,.3),(gxs+200,.08),(gx1,0)]
+        # kontur: wyraźny na obu zboczach aż do podstawy (jak na PeakFinderze), zanika dopiero na samych końcach
+        stops=[(gx0,0),(gx0+(gxs-gx0)*.25,.9),(gxs-30,1),(gxs+10,1),(gxs+120,.95),(gx1-(gx1-gxs)*.25,.9),(gx1,0)]
         L.append('<defs><linearGradient id="g2-gw" gradientUnits="userSpaceOnUse" x1="%.1f" x2="%.1f" y1="0" y2="0">'%(gx0,gx1)+''.join('<stop offset="%.3f" stop-opacity="%s" class="gs"/>'%((x-gx0)/(gx1-gx0),o) for x,o in stops)+'</linearGradient></defs>')
         L.append(f'<g id="warstwa-giewont"><path class="fill-giewont" d="{path(gw_d,mask=gw_on)}"/>'
                  f'<g class="grzbiet grzbiet-g">'+''.join(f'<path d="{poly(s[::2]+[s[-1]])}"/>' for s in segs_g)+'</g>'

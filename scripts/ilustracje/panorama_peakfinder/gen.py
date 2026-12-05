@@ -70,8 +70,8 @@ def snap(lat,lon,r=150):
     return best
 # Azymut znacznika = wierzchołek na grani ze zrzutów PeakFindera (poprawka 12.2026: porównanie z PF wykazało odchyłki od azymutu
 # liczonego ze współrzędnych/DEM). Brak wpisu = azymut ze współrzędnych wierzchołka dosuniętych do maksimum DEM.
-# Wołoszyn (podpis i 2151 m wg Michała, 5.12.2026) stoi na Skrajnym Wołoszynie, ok. 177,4° na zrzutach PF (Pośredni to ok. 180,5°, najwyższy punkt masywu ok. 183°).
-PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":177.4}
+# Wołoszyn (podpis i 2151 m wg Michała, 5.12.2026) stoi na Skrajnym Wołoszynie, 178,25° wg linii podpisu „Skrajny Wołoszyn” na zrzucie PF 05.png (Pośredni to ok. 180,5°, najwyższy punkt masywu ok. 183°).
+PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":178.25}
 peaks=[]
 for slug,name,h,lat,lon in PEAKS:
     e,la,lo=snap(lat,lon) if slug!='woloszyn' else (None,lat,lon); az,dd=bearing_dist(*SITE,la,lo)

@@ -48,6 +48,7 @@ POI = [
     ("murzasichle", "Park linowy i zagroda", 49.31170, 20.04359, -12, 16, "end"),
     ("splyw-dunajcem", "Spływ Dunajcem", 49.40522, 20.34027, 0, -16, "middle"),
     ("jaskinie-slowacja", "Jaskinia Bielska", 49.22876, 20.31147, 0, 24, "middle"),
+    ("jurgow-ski", "Jurgów Ski", 49.3139, 20.1609, 12, 4, "start"),
     ("morskie-oko", "Morskie Oko", 49.19738, 20.07072, 12, 4, "start"),
     ("gubalowka", "Gubałówka", 49.3015, 19.9384, 4, -10, "middle"),
     ("szymoszkowa", "Polana Szymoszkowa", 49.2980, 19.9249, 0, 38, "middle"),

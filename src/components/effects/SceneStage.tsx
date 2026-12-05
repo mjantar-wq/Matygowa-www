@@ -5,7 +5,7 @@ import type { Scene } from '@/lib/scenes'
 import { HeroStage } from './HeroStage'
 import { motionAllowed, slowConnection } from './ambience'
 
-const SVG: Partial<Record<Scene['kind'], string>> = { panorama: '/ilustracje/G2_panorama.svg', map: '/ilustracje/G7_mapa_okolicy.svg' }
+const SVG: Partial<Record<Scene['kind'], string>> = { panorama: '/ilustracje/G2_panorama.svg?v=20261205', map: '/ilustracje/G7_mapa_okolicy.svg' }
 
 /**
  * Przypięta scena pod całą stroną główną. Rozdział albo krok na środku ekranu (atrybut data-scene) wybiera

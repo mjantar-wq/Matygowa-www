@@ -1,0 +1,17 @@
+# Aktualizacje Next.js automatycznie (Michał, 5.12.2026): codziennie sprawdzamy nowe wydania Next.js i eslint-config-next
+# i dostajemy jeden PR (CI sprawdza typy, lint, testy i build). Poprawki bezpieczeństwa Dependabot zgłasza osobno, bez czekania na harmonogram.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+      timezone: Europe/Warsaw
+    allow:
+      - dependency-name: next
+      - dependency-name: eslint-config-next
+    groups:
+      next:
+        patterns: [next, eslint-config-next]
+    commit-message:
+      prefix: 'Next.js:'

@@ -16,8 +16,14 @@ export const STATIONS: Station[] = [
   { id: 'kasprowy', name: 'Kasprowy Wierch', place: { pl: 'Zakopane, PKL', en: 'Zakopane, PKL' }, lat: 49.2318, lon: 19.9818, url: 'https://www.pkl.pl/koleje-i-wyciagi.html' },
 ]
 
-const BERG = (id: string) => `https://api.skiportal.bergregions.pl/api/external/v1/widgets/${id}`
-const BERG_IDS = { jurgow: '60462a16e759103b9560c38b', szymoszkowa: '60098ce5fcca6d1d17202927' }
+/** Widgety Berg Regions (to samo API, z którego korzysta widget na stronach ośrodków); widget Szymoszkowej zna też inne stacje (parametr skiStationId). */
+const BERG = (id: string, station?: string) => `https://api.skiportal.bergregions.pl/api/external/v1/widgets/${id}${station ? `?skiStationId=${station}` : ''}`
+const BERG_FEEDS = {
+  jurgow: BERG('60462a16e759103b9560c38b'),
+  szymoszkowa: BERG('60098ce5fcca6d1d17202927'),
+  // PKL Kasprowy: serwery Cloudflare nie dostają strony pkl.pl, a Berg Regions ma te same koleje i trasy
+  kasprowy: BERG('60098ce5fcca6d1d17202927', '5fd382ddfd450b284be0b9f4'),
+} as const
 
 async function get(url: string): Promise<Response | null> {
   try {
@@ -52,7 +58,10 @@ async function text(url: string): Promise<string | null> {
 async function stationStatus(id: Station['id']): Promise<StationStatus | null> {
   try {
     if (id === 'bialka') return parseBialka(await json('https://bialkatatrzanska.pl/json/ski-conditions.json'))
-    if (id === 'jurgow' || id === 'szymoszkowa') return parseBerg(await json(BERG(BERG_IDS[id])))
+    if (id !== 'kasprowy') return parseBerg(await json(BERG_FEEDS[id]))
+    const berg = parseBerg(await json(BERG_FEEDS.kasprowy))
+    if (berg) return berg
+    // zapasowo strony PKL (tabele HTML)
     const [lifts, runs] = await Promise.all([text('https://www.pkl.pl/koleje-i-wyciagi.html'), text('https://www.pkl.pl/trasy-narciarskie.html')])
     return parsePkl(lifts, runs, 'Kasprowy Wierch')
   } catch {

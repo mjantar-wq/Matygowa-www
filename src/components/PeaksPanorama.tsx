@@ -67,7 +67,7 @@ export function PeaksPanorama({ units, image, ctx }: { units: Unit[]; image?: Me
         </div>
       ) : (
         <SvgHotspots
-          src="/ilustracje/G2_panorama.svg?v=20261205d"
+          src="/ilustracje/G2_panorama.svg?v=20261205e"
           className="mo-panorama__svg"
           scrollLabel={t.panoramaHint}
           targets={units.map((u) => ({ svgId: peakSvgId(u), popoverId: `szczyt-${u.slug}`, label: u.name }))}

@@ -2,9 +2,9 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-d1-sqlite'
 
 /**
  * Korekta do migracji 20261205_100000 (Michał, 5.12.2026): znacznik Wołoszyna stoi na Skrajnym Wołoszynie, ale podpis
- * zostaje po prostu „Wołoszyn”, a wysokość to 2155 m (wysokość masywu, najczęściej podawana w źródłach). Cofamy
- * „Pośredni Wołoszyn” (nazwa PL i EN, odmiana, zdanie w opisie szczytu) do brzmienia sprzed 5.12 i ujednolicamy wysokość
- * 2151 -> 2155. Ruszamy tylko to, co nadal ma dokładnie starą wartość: zmiany z panelu zostają.
+ * zostaje po prostu „Wołoszyn”, a wysokość to 2151 m. Cofamy
+ * „Pośredni Wołoszyn” (nazwa PL i EN, odmiana) i w zdaniu opisu szczytu zostaje samo „najwyższy z nich ma 2151 m” (bez „Wielki”/„Pośredni”) do brzmienia sprzed 5.12 i ujednolicamy wysokość
+ * 2155 -> 2151. Ruszamy tylko to, co nadal ma dokładnie starą wartość: zmiany z panelu zostają.
  * Dotyczy opublikowanej treści i najnowszej wersji.
  */
 const WHERE_UNIT = `slug IN ('woloszyn', 'dom-woloszyn') OR icecoldres_code = 'woloszyn'`
@@ -16,11 +16,15 @@ const CASES: [col: string, from: string, to: string][] = [
   ['inst', 'Pośrednim Wołoszynem', 'Wołoszynem'],
 ]
 const TEXTS: [locale: string, from: string, to: string][] = [
-  ['pl', 'najwyższy z nich, Pośredni Wołoszyn, ma 2155 m', 'najwyższy z nich, Wielki Wołoszyn, ma 2155 m'],
-  ['en', 'the highest, Pośredni Wołoszyn, rises to 2,155 m', 'the highest, Wielki Wołoszyn, rises to 2,155 m'],
-  ['pl', '2151 m', '2155 m'],
-  ['en', '2151 m', '2155 m'],
-  ['en', '2,151 m', '2,155 m'],
+  ...['Pośredni', 'Wielki'].flatMap((w): [string, string, string][] =>
+    ['2155', '2151'].flatMap((n): [string, string, string][] => [
+      ['pl', `najwyższy z nich, ${w} Wołoszyn, ma ${n} m`, 'najwyższy z nich ma 2151 m'],
+      ['en', `the highest, ${w} Wołoszyn, rises to ${n[0]},${n.slice(1)} m`, 'the highest rises to 2,151 m'],
+    ]),
+  ),
+  ['pl', '2155 m', '2151 m'],
+  ['en', '2155 m', '2151 m'],
+  ['en', '2,155 m', '2,151 m'],
 ]
 const FIELDS = ['peak_story', 'story', 'tagline', 'seo_description']
 
@@ -39,8 +43,8 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     await db.run(sql`UPDATE \`_units_v\` SET ${sql.raw('`version_peak_name_cases_' + col + '`')} = ${to}
       WHERE ${sql.raw(latest)} ${sql.raw('`version_peak_name_cases_' + col + '`')} = ${from} AND (${sql.raw(WHERE_UNIT_V)});`)
   }
-  await db.run(sql`UPDATE \`units\` SET \`peak_elevation\` = 2155 WHERE \`peak_elevation\` = 2151 AND (${sql.raw(WHERE_UNIT)});`)
-  await db.run(sql`UPDATE \`_units_v\` SET \`version_peak_elevation\` = 2155 WHERE ${sql.raw(latest)} \`version_peak_elevation\` = 2151 AND (${sql.raw(WHERE_UNIT_V)});`)
+  await db.run(sql`UPDATE \`units\` SET \`peak_elevation\` = 2151 WHERE \`peak_elevation\` = 2155 AND (${sql.raw(WHERE_UNIT)});`)
+  await db.run(sql`UPDATE \`_units_v\` SET \`version_peak_elevation\` = 2151 WHERE ${sql.raw(latest)} \`version_peak_elevation\` = 2155 AND (${sql.raw(WHERE_UNIT_V)});`)
   for (const [locale, from, to] of TEXTS) {
     for (const f of FIELDS) {
       await db.run(sql`UPDATE \`units_locales\` SET ${sql.raw('`' + f + '`')} = replace(${sql.raw('`' + f + '`')}, ${from}, ${to})

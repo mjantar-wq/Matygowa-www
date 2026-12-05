@@ -181,9 +181,12 @@ async function main() {
 
   // Zdjęcia atrakcji na żywo: IMPORT_ONLY=attraction-photos (tylko jawnie, nie w pełnym imporcie). Dla atrakcji z polem
   // „zdjecia_na_zywo” w attractions.json ustawia wyłącznie zdjęcie główne i galerię; teksty i pozostałe pola z panelu zostają.
-  if (only.has('attraction-photos')) {
+  // „attraction-photos:slug” (np. attraction-photos:jurgow-ski) ogranicza to do jednej atrakcji, żeby nie ruszać zdjęć zmienionych w panelu.
+  const photoSlugs = [...only].filter((k) => k.startsWith('attraction-photos:')).map((k) => k.slice('attraction-photos:'.length))
+  if (only.has('attraction-photos') || photoSlugs.length) {
     for (const a of read('attractions.json') as Any[]) {
       if (!a.zdjecia_na_zywo) continue
+      if (photoSlugs.length && !photoSlugs.includes(a.slug)) continue
       const found = await payload.find({ collection: 'attractions', where: { slug: { equals: a.slug } }, limit: 1, depth: 0, draft: true })
       const id = found.docs[0]?.id
       if (!id) {

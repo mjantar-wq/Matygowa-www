@@ -14,7 +14,7 @@ W, H = 1400, 800
 
 # Domki: środek dachu, szerokość, wysokość (px zdjęcia), wysokość szczytu w m.
 DOMY = [
-    ("woloszyn", "Wołoszyn", 2151, 457, 250, 108, 112),
+    ("woloszyn", "Wołoszyn", 2092, 457, 250, 108, 112),
     ("lomnica", "Łomnica", 2634, 581, 397, 106, 110),
     ("lodowy", "Lodowy", 2627, 828, 396, 106, 110),
     ("swinica", "Świnica", 2301, 431, 572, 116, 116),

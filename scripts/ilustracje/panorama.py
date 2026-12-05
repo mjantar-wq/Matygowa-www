@@ -21,7 +21,7 @@ PEAKS = [  # slug, nazwa, wysokość (jak w treściach strony), współrzędne w
     ("czerwone-wierchy", "Czerwone Wierchy", 2122, 49.23166, 19.90949),  # Krzesanica, najwyższy z Czerwonych Wierchów
     ("giewont", "Giewont", 1894, 49.25095, 19.93410),
     ("swinica", "Świnica", 2301, 49.21942, 20.00931),
-    ("woloszyn", "Wołoszyn", 2151, 49.22833, 20.05000),
+    ("woloszyn", "Wołoszyn", 2092, 49.22833, 20.05000),
     ("gerlach", "Gerlach", 2655, 49.16403, 20.13406),
     ("lodowy", "Lodowy Szczyt", 2627, 49.19855, 20.18277),
     ("lomnica", "Łomnica", 2634, 49.19514, 20.21303),

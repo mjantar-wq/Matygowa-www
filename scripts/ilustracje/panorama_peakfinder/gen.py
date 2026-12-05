@@ -38,7 +38,7 @@ gw_on=gw_w>0.002                                                              # 
 
 PEAKS=[("kominiarski-wierch","Kominiarski Wierch",1829,49.24081,19.83554),("ciemniak","Ciemniak",2096,49.23101,19.90341),
 ("czerwone-wierchy","Czerwone Wierchy",2122,49.23166,19.90949),("giewont","Giewont",1894,49.25095,19.93410),
-("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Wołoszyn",2151,49.23055,20.05559),("gerlach","Gerlach",2655,49.16403,20.13406),
+("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Wołoszyn",2092,49.23055,20.05559),("gerlach","Gerlach",2655,49.16403,20.13406),
 ("lodowy","Lodowy Szczyt",2627,49.19855,20.18277),("lomnica","Łomnica",2634,49.19514,20.21303),("hawran","Hawrań",2152,49.24847,20.19769)]
 def bearing_dist(lat1,lon1,lat2,lon2):
     p1,p2=math.radians(lat1),math.radians(lat2); dl=math.radians(lon2-lon1)
@@ -53,7 +53,7 @@ def snap(lat,lon,r=150):
     return best
 # Azymut znacznika = wierzchołek na grani ze zrzutów PeakFindera (poprawka 12.2026: porównanie z PF wykazało odchyłki od azymutu
 # liczonego ze współrzędnych/DEM). Brak wpisu = azymut ze współrzędnych wierzchołka dosuniętych do maksimum DEM.
-# Wołoszyn (podpis i 2151 m wg Michała, 5.12.2026) stoi na Skrajnym Wołoszynie, ok. 177,4° na zrzutach PF (Pośredni to ok. 180,5°, najwyższy punkt masywu ok. 183°).
+# Wołoszyn (podpis i 2092 m wg Michała, 5.12.2026) stoi na Skrajnym Wołoszynie, ok. 177,4° na zrzutach PF (Pośredni to ok. 180,5°, najwyższy punkt masywu ok. 183°).
 PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":177.4}
 peaks=[]
 for slug,name,h,lat,lon in PEAKS:

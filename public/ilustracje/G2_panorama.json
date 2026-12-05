@@ -27,7 +27,7 @@
    "slug": "czerwone-wierchy",
    "name": "Czerwone Wierchy",
    "height": 2122,
-   "az": 220.49,
+   "az": 219.9,
    "dist_km": 16.6
   },
   {
@@ -41,15 +41,15 @@
    "slug": "swinica",
    "name": "Świnica",
    "height": 2301,
-   "az": 194.56,
+   "az": 194.0,
    "dist_km": 14.3
   },
   {
    "slug": "woloszyn",
-   "name": "Wołoszyn",
+   "name": "Pośredni Wołoszyn",
    "height": 2155,
-   "az": 183.25,
-   "dist_km": 12.8
+   "az": 180.5,
+   "dist_km": 12.7
   },
   {
    "slug": "gerlach",
@@ -62,14 +62,14 @@
    "slug": "lodowy",
    "name": "Lodowy Szczyt",
    "height": 2627,
-   "az": 151.25,
+   "az": 150.82,
    "dist_km": 18.7
   },
   {
    "slug": "lomnica",
    "name": "Łomnica",
    "height": 2634,
-   "az": 145.99,
+   "az": 145.78,
    "dist_km": 20.1
   },
   {

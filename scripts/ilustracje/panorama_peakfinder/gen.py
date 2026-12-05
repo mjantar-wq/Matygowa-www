@@ -38,7 +38,7 @@ gw_on=gw_w>0.002                                                              # 
 
 PEAKS=[("kominiarski-wierch","Kominiarski Wierch",1829,49.24081,19.83554),("ciemniak","Ciemniak",2096,49.23101,19.90341),
 ("czerwone-wierchy","Czerwone Wierchy",2122,49.23166,19.90949),("giewont","Giewont",1894,49.25095,19.93410),
-("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Wołoszyn",2155,49.22833,20.05000),("gerlach","Gerlach",2655,49.16403,20.13406),
+("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Pośredni Wołoszyn",2155,49.23055,20.05559),("gerlach","Gerlach",2655,49.16403,20.13406),
 ("lodowy","Lodowy Szczyt",2627,49.19855,20.18277),("lomnica","Łomnica",2634,49.19514,20.21303),("hawran","Hawrań",2152,49.24847,20.19769)]
 def bearing_dist(lat1,lon1,lat2,lon2):
     p1,p2=math.radians(lat1),math.radians(lat2); dl=math.radians(lon2-lon1)
@@ -51,9 +51,14 @@ def snap(lat,lon,r=150):
             la=lat+dy/111320; lo=lon+dx/(111320*math.cos(math.radians(lat))); e=float(elev(la,lo))
             if e>best[0]: best=(e,la,lo)
     return best
+# Azymut znacznika = wierzchołek na grani ze zrzutów PeakFindera (poprawka 12.2026: porównanie z PF wykazało odchyłki od azymutu
+# liczonego ze współrzędnych/DEM). Brak wpisu = azymut ze współrzędnych wierzchołka dosuniętych do maksimum DEM.
+# Pośredni Wołoszyn (współrzędne: UTM 34U 431243 5453515, peakbook.org) to garb na ok. 180,5°, nie najwyższy punkt masywu (ok. 183°).
+PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":180.5}
 peaks=[]
 for slug,name,h,lat,lon in PEAKS:
-    e,la,lo=snap(lat,lon); az,dd=bearing_dist(*SITE,la,lo)
+    e,la,lo=snap(lat,lon) if slug!='woloszyn' else (None,lat,lon); az,dd=bearing_dist(*SITE,la,lo)
+    az=PF_AZ.get(slug,az)
     k=int(round((az-AZ0)/STEP))
     if slug=='giewont': k=k-15+int(np.argmax(gw_d[k-15:k+16]))                 # wierzchołek na własnej warstwie Giewontu
     else: k=k-6+int(np.argmax(far_d[k-6:k+7]))  # wierzchołek na rysowanej grani (±0,12°)

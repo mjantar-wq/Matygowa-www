@@ -2592,6 +2592,44 @@
     "pl": "Fot. Park Linowy Murzasichle · modrzewiowybor.pl https://www.modrzewiowybor.pl",
     "en": "Photo: Park Linowy Murzasichle · modrzewiowybor.pl https://www.modrzewiowybor.pl"
    }
+  },
+  {
+   "file": "A_jurgow-ski_1.webp",
+   "shot": "A_jurgow-ski_1",
+   "width": 1250,
+   "height": 833,
+   "placeholder": false,
+   "rights": "pending",
+   "alt": {
+    "pl": "Oświetlona trasa stacji Jurgów Ski wieczorem z lotu ptaka, w tle ośnieżone Tatry Bielskie",
+    "en": "The floodlit run at Jurgów Ski from the air in the evening, the snowy Belianske Tatras behind"
+   },
+   "source": "https://www.jurgowski.pl",
+   "author": "Jurgów Ski",
+   "credit": {
+    "pl": "Fot. Jurgów Ski · jurgowski.pl https://www.jurgowski.pl",
+    "en": "Photo: Jurgów Ski · jurgowski.pl https://www.jurgowski.pl"
+   }
+  },
+  {
+   "file": "A_jurgow-ski_2.webp",
+   "shot": "A_jurgow-ski_2",
+   "width": 1800,
+   "height": 1200,
+   "placeholder": false,
+   "rights": "free",
+   "alt": {
+    "pl": "Kolej krzesełkowa nad szeroką, przygotowaną trasą w Jurgów Ski",
+    "en": "The chairlift above a wide, groomed run at Jurgów Ski"
+   },
+   "source": "https://commons.wikimedia.org/wiki/File:Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG",
+   "author": "Happa111",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "credit": {
+    "pl": "Fot. Happa111 · CC BY 3.0 · Wikimedia Commons https://commons.wikimedia.org/wiki/File:Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG",
+    "en": "Photo: Happa111 · CC BY 3.0 · Wikimedia Commons https://commons.wikimedia.org/wiki/File:Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG"
+   }
   }
  ]
 }

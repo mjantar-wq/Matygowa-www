@@ -274,6 +274,8 @@ export const migrations = [
     up: migration_20261205_120000_woloszyn_podpis_wraca.up,
     down: migration_20261205_120000_woloszyn_podpis_wraca.down,
     name: '20261205_120000_woloszyn_podpis_wraca'
+  },
+  {
     up: migration_20261205_110000_bialka_narty_link.up,
     down: migration_20261205_110000_bialka_narty_link.down,
     name: '20261205_110000_bialka_narty_link'

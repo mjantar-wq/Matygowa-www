@@ -28,7 +28,7 @@ mid_d=sm(mid_d,5); near_d=sm(near,31)
 # Giewont: jako jedyny nie leży w linii grani Tatr. Z osady (ok. 13,8 km) jest niższy i bliższy niż Czerwone Wierchy
 # (15,6 km) i zasłania ich podnóże, więc dostaje własną warstwę: najwyższy kąt terenu w odległości 9–14,2 km,
 # w oknie azymutów wokół masywu, z łagodnym zejściem na brzegach okna.
-GW_D=(9000,14200); GW_AZ=(214.5,227.0); GW_TAPER=2.4; GW_DROP=2.0
+GW_D=(9000,14500); GW_AZ=(211.0,230.0); GW_TAPER=1.8; GW_DROP=1.6
 gw_raw=sm(ang[:,(d>=GW_D[0])&(d<GW_D[1])].max(1),3)   # lekko: wierzchołek ma zostać ostry
 def smooth01(t): t=np.clip(t,0,1); return t*t*(3-2*t)
 gw_w=smooth01((azs-GW_AZ[0])/GW_TAPER)*smooth01((GW_AZ[1]-azs)/GW_TAPER)   # 1 w środku okna, 0 poza nim
@@ -38,7 +38,7 @@ gw_on=gw_w>0.002                                                              # 
 
 PEAKS=[("kominiarski-wierch","Kominiarski Wierch",1829,49.24081,19.83554),("ciemniak","Ciemniak",2096,49.23101,19.90341),
 ("czerwone-wierchy","Czerwone Wierchy",2122,49.23166,19.90949),("giewont","Giewont",1894,49.25095,19.93410),
-("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Pośredni Wołoszyn",2155,49.23055,20.05559),("gerlach","Gerlach",2655,49.16403,20.13406),
+("swinica","Świnica",2301,49.21942,20.00931),("woloszyn","Wołoszyn",2151,49.23055,20.05559),("gerlach","Gerlach",2655,49.16403,20.13406),
 ("lodowy","Lodowy Szczyt",2627,49.19855,20.18277),("lomnica","Łomnica",2634,49.19514,20.21303),("hawran","Hawrań",2152,49.24847,20.19769)]
 def bearing_dist(lat1,lon1,lat2,lon2):
     p1,p2=math.radians(lat1),math.radians(lat2); dl=math.radians(lon2-lon1)
@@ -53,8 +53,8 @@ def snap(lat,lon,r=150):
     return best
 # Azymut znacznika = wierzchołek na grani ze zrzutów PeakFindera (poprawka 12.2026: porównanie z PF wykazało odchyłki od azymutu
 # liczonego ze współrzędnych/DEM). Brak wpisu = azymut ze współrzędnych wierzchołka dosuniętych do maksimum DEM.
-# Pośredni Wołoszyn (współrzędne: UTM 34U 431243 5453515, peakbook.org) to garb na ok. 180,5°, nie najwyższy punkt masywu (ok. 183°).
-PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":180.5}
+# Wołoszyn (podpis i 2151 m wg Michała, 5.12.2026) stoi na Skrajnym Wołoszynie, ok. 177,4° na zrzutach PF (Pośredni to ok. 180,5°, najwyższy punkt masywu ok. 183°).
+PF_AZ={"lomnica":145.78,"lodowy":150.82,"swinica":194.0,"czerwone-wierchy":219.9,"woloszyn":177.4}
 peaks=[]
 for slug,name,h,lat,lon in PEAKS:
     e,la,lo=snap(lat,lon) if slug!='woloszyn' else (None,lat,lon); az,dd=bearing_dist(*SITE,la,lo)
@@ -119,8 +119,8 @@ def svg(variant):
         L.append('</g>')
         gw_line=[(x,y(a)) for x,a,m in zip(xs,gw_d,gw_on&(gw_d>cover_t+0.05)) if m]
         gx0,gx1,gxs=gw_line[0][0],gw_line[-1][0],xs[gw_k]
-        # kontur: wyraźny do wierzchołka, za nim zanika (jak grań za szczytem na zrzucie z PeakFindera)
-        stops=[(gx0,0),(gx0+(gxs-gx0)*.45,.85),(gxs-30,1),(gxs+10,1),(gxs+70,.3),(gxs+200,.08),(gx1,0)]
+        # kontur: wyraźny na obu zboczach aż do podstawy (jak na PeakFinderze), zanika dopiero na samych końcach
+        stops=[(gx0,0),(gx0+(gxs-gx0)*.25,.9),(gxs-30,1),(gxs+10,1),(gxs+120,.95),(gx1-(gx1-gxs)*.25,.9),(gx1,0)]
         L.append('<defs><linearGradient id="g2-gw" gradientUnits="userSpaceOnUse" x1="%.1f" x2="%.1f" y1="0" y2="0">'%(gx0,gx1)+''.join('<stop offset="%.3f" stop-opacity="%s" class="gs"/>'%((x-gx0)/(gx1-gx0),o) for x,o in stops)+'</linearGradient></defs>')
         L.append(f'<g id="warstwa-giewont"><path class="fill-giewont" d="{path(gw_d,mask=gw_on)}"/>'
                  f'<g class="grzbiet grzbiet-g">'+''.join(f'<path d="{poly(s[::2]+[s[-1]])}"/>' for s in segs_g)+'</g>'

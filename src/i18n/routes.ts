@@ -17,6 +17,7 @@ export const ROUTES = {
   gallery: { pl: 'galeria', en: 'gallery', sk: 'galeria', ar: 'gallery' },
   guide: { pl: 'przewodnik', en: 'guest-guide', sk: 'sprievodca', ar: 'guest-guide' },
   contact: { pl: 'kontakt', en: 'contact', sk: 'kontakt', ar: 'contact' },
+  conditions: { pl: 'warunki-narciarskie', en: 'ski-conditions', sk: 'lyziarske-podmienky', ar: 'ski-conditions' },
   documents: { pl: 'dokumenty', en: 'documents', sk: 'dokumenty', ar: 'documents' },
 } as const satisfies Record<string, Record<Locale, string>>
 

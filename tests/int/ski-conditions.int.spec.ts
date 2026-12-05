@@ -32,7 +32,7 @@ describe('Berg Regions (Jurgów, Szymoszkowa)', () => {
   })
   it('Kasprowy (sezon zakończony): same zamknięte, bez śniegu i bez pogody stacji', () => {
     const data = {
-      weather: { minSnowCoverThickness: null, maxSnowCoverThickness: null },
+      weather: { minSnowCoverThickness: null as number | null, maxSnowCoverThickness: null as number | null },
       runs: [{ state: 'CLOSED', snowCoverThickness: 0 }, { state: 'CLOSED', snowCoverThickness: 0 }, { state: 'CLOSED', snowCoverThickness: 0 }],
       lifts: [{ status: 'CLOSED' }, { status: 'CLOSED' }, { status: 'CLOSED' }],
     }

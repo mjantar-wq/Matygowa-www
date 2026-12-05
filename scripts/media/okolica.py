@@ -30,10 +30,17 @@ LIC = {
 
 # plik, adres pliku, strona źródła, autor, licencja, kadr w pionie (0 = góra), alt PL, alt EN
 # Wolne licencje na razie bez zdjęć: Michał odrzucił 25.10 zdjęcia kolei (bez wagonika) i Morskiego Oka (słaba jakość).
-ZDJECIA = []
+ZDJECIA = [
+    # 5.12: Jurgów Ski, zdjęcie z Wikimedia Commons (CC BY 3.0), podpis autora i link do pliku
+    ("A_jurgow-ski_2", "https://commons.wikimedia.org/wiki/Special:FilePath/Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG?width=1920", "https://commons.wikimedia.org/wiki/File:Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG", "Happa111", "CC BY 3.0", .5,
+     "Kolej krzesełkowa nad szeroką, przygotowaną trasą w Jurgów Ski", "The chairlift above a wide, groomed run at Jurgów Ski"),
+]
 
 # plik, adres pliku, strona źródła, obiekt (w podpisie), prawa, kadr w pionie, alt PL, alt EN
 OBIEKTY = [
+    # 5.12 (Michał: bez proszenia o zgody, podpisujemy źródło): zdjęcie ze strony stacji, prawa „pending”, więc tylko strona testowa
+    ("A_jurgow-ski_1", "https://www.jurgowski.pl/_userdata/image/jurgow-ski-1_1.webp", "https://www.jurgowski.pl", "Jurgów Ski", "pending", .5,
+     "Oświetlona trasa stacji Jurgów Ski wieczorem z lotu ptaka, w tle ośnieżone Tatry Bielskie", "The floodlit run at Jurgów Ski from the air in the evening, the snowy Belianske Tatras behind"),
     # 20.11: Termy Bukovina zgodziły się mailem (Monika Gustaw, marketing) na użycie wybranych zdjęć na stronie w zakładce „Okolica”,
     # pod warunkiem podania źródła i linku do termybukovina.pl; tylko ta publikacja, bez przekazywania i użycia w innych materiałach.
     # Oryginały z WeTransfera zmniejszone do ok. 2700 px i skopiowane do .okolica-cache; z2 to wycięty środek panoramy „Obiekt_Termy_BUKOVINA”.

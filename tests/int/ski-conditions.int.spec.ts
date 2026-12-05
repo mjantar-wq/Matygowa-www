@@ -30,6 +30,14 @@ describe('Berg Regions (Jurgów, Szymoszkowa)', () => {
     const data = { weather: {}, runs: [{ state: 'OPEN', snowCoverThickness: 30 }, { state: 'CLOSED', snowCoverThickness: 90 }], lifts: [{ status: 'CLOSED' }] }
     expect(parseBerg(data)?.snow).toEqual({ min: 30, max: 30 })
   })
+  it('Kasprowy (sezon zakończony): same zamknięte, bez śniegu i bez pogody stacji', () => {
+    const data = {
+      weather: { minSnowCoverThickness: null as number | null, maxSnowCoverThickness: null as number | null },
+      runs: [{ state: 'CLOSED', snowCoverThickness: 0 }, { state: 'CLOSED', snowCoverThickness: 0 }, { state: 'CLOSED', snowCoverThickness: 0 }],
+      lifts: [{ status: 'CLOSED' }, { status: 'CLOSED' }, { status: 'CLOSED' }],
+    }
+    expect(parseBerg(data)).toEqual({ lifts: { open: 0, total: 3 }, runs: { open: 0, total: 3 }, snow: null })
+  })
   it('brak list to null', () => {
     expect(parseBerg({ runs: null, lifts: null })).toBeNull()
   })

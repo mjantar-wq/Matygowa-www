@@ -2,6 +2,9 @@
 
 export type Station = { id: 'bialka' | 'kasprowy' | 'jurgow' | 'szymoszkowa'; name: string; place: { pl: string; en: string }; lat: number; lon: number; url: string }
 
+/** Atrakcja z Okolicy (slug w panelu), której opis otwiera się po kliknięciu nazwy ośrodka. */
+export const ATTRACTION_SLUG: Record<Station['id'], string> = { bialka: 'bialka-narty', kasprowy: 'kasprowy-wierch', jurgow: 'jurgow-ski', szymoszkowa: 'szymoszkowa' }
+
 /** Wyciągi i trasy w postaci „czynne z wszystkich”, śnieg na stoku w cm (null: ośrodek nie podaje). */
 export type StationStatus = {
   lifts: { open: number; total: number }

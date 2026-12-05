@@ -320,9 +320,12 @@ body::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-e
 .mo-oferta__warunki ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 
 /* Warunki narciarskie: karty ośrodków (liczby w kroju nagłówków, linie włosowe jak w karcie pogody w makiecie) */
-.mo-warunki { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--rynna); }
-.mo-warunki__karta { background: var(--color-powierzchnia); border: 1px solid var(--color-linia); border-radius: 6px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); }
-.mo-warunki__miejsce { margin: calc(var(--space-3) * -1) 0 0; color: var(--color-wyciszony); font-size: var(--text-body-s); }
+.mo-warunki { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--rynna); }
+.mo-warunki__karta { background: var(--color-powierzchnia); border: 1px solid var(--color-linia); border-radius: 6px; padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); align-content: start; }
+.mo-warunki__nazwa { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-linia-mocna); text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.mo-warunki__nazwa:hover { text-decoration-color: currentColor; }
+.mo-warunki__nazwa:focus-visible { outline: 2px solid var(--color-fokus); outline-offset: 3px; }
+.mo-warunki__miejsce { margin: 0; color: var(--color-wyciszony); font-size: var(--text-body-s); }
 .mo-warunki__liczby { margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); border-block: 1px solid var(--color-linia); }
 .mo-warunki__liczby--trzy { grid-template-columns: repeat(3, 1fr); }
 .mo-warunki__liczby > div { padding-block: var(--space-3); display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-1); }
@@ -335,6 +338,8 @@ body::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-e
 .mo-warunki__dni li { border: 1px solid var(--color-linia); border-radius: 4px; padding: var(--space-2); display: flex; flex-direction: column; font-size: var(--text-body-s); color: var(--color-atrament-2); }
 .mo-warunki__dni b { font-weight: 500; color: var(--color-wyciszony); }
 .mo-warunki__dni strong { font-size: 1.15rem; color: var(--color-atrament); }
-.mo-warunki__zrodlo, .mo-warunki__nota { margin: auto 0 0; font-size: var(--text-body-s); color: var(--color-wyciszony); }
+.mo-warunki__zrodlo, .mo-warunki__nota { margin: 0; font-size: var(--text-body-s); color: var(--color-wyciszony); }
 .mo-warunki__zrodlo a { color: var(--color-swierk); }
 .mo-warunki__nota { margin-block-start: var(--space-5); max-inline-size: 60ch; }
+/* komputer: układ 2×2, a sekcje kart (nagłówek, status, model, dni, źródło) leżą w tych samych wierszach, więc brak danych zostawia puste miejsce zamiast przesuwać treść */
+@media (min-width: 768px) { .mo-warunki { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-warunki__karta { grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: var(--space-4); } }

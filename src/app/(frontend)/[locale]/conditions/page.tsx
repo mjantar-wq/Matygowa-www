@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { SkiConditions } from '@/components/SkiConditions'
+import type { Attraction } from '@/payload-types'
 import { buildMetadata, pageContext, type LocaleParams } from '@/lib/page'
+import { findMany } from '@/lib/cms'
 import { getConditions } from '@/lib/ski-conditions'
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
  */
 export default async function ConditionsPage({ params }: LocaleParams) {
   const ctx = await pageContext(params)
-  const { stations, at } = await getConditions()
+  const [{ stations, at }, attractions] = await Promise.all([getConditions(), findMany<Attraction>('attractions', ctx.locale, { depth: 1 })])
   return (
     <>
       <header className="mo-section mo-container" style={{ paddingBlockEnd: 0 }}>
@@ -22,7 +24,7 @@ export default async function ConditionsPage({ params }: LocaleParams) {
         <p className="mo-lede">{ctx.t.conditions.intro}</p>
       </header>
       <section className="mo-section mo-container">
-        <SkiConditions data={stations} at={at} locale={ctx.locale} t={ctx.t.conditions} />
+        <SkiConditions data={stations} at={at} ctx={ctx} attractions={attractions} />
       </section>
     </>
   )

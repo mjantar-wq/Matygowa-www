@@ -75,3 +75,12 @@ describe('opinie z Google', () => {
     ])
   })
 })
+
+describe('opinie z kanałów przez IceColdRes', () => {
+  it('Airbnb ma próg 5/5, Booking 9/10', () => {
+    expect(meetsMinRating('airbnb', 5)).toBe(true)
+    expect(meetsMinRating('airbnb', 4)).toBe(false)
+    expect(meetsMinRating('booking', 9)).toBe(true)
+    expect(meetsMinRating('booking', 8.5)).toBe(false)
+  })
+})

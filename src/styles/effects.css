@@ -437,3 +437,10 @@ body.is-pan-drag * { cursor: grabbing !important; }
 @media (min-width: 1200px) { .mo-reviews--wszystkie { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 767px) { .mo-reviews--wszystkie > li:nth-child(n + 7 of :not([hidden])) { display: revert; } }
 .mo-reviews--wszystkie .mo-review :is(blockquote, figcaption, p) { color: var(--color-atrament); text-shadow: none; font-size: var(--text-body-s); line-height: 1.5; }
+
+/* „Tylko na naszej stronie”: niskie zdjęcia, żeby na jednym ekranie mieścił się nagłówek sekcji, nazwa oferty i „Szczegóły” */
+[data-block="offersNews"] .mo-card__media { aspect-ratio: 21 / 9; max-height: clamp(7rem, 22svh, 14rem); margin-bottom: var(--space-3); }
+[data-block="offersNews"] .mo-cards { gap: var(--space-5); }
+@media (max-width: 640px) {
+  [data-block="offersNews"] .mo-card__media { aspect-ratio: 16 / 9; max-height: 20svh; }
+}

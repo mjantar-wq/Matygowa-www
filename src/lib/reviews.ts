@@ -20,8 +20,8 @@ export type FetchedReview = {
   quote: { pl: string; en?: string }
 }
 
-/** Na stronę trafiają tylko opinie z treścią: Google i Airbnb tylko 5 gwiazdek, Booking od 9/10. */
-export const MIN_RATING = { google: 5, booking: 9, airbnb: 5 } as const
+/** Na stronę trafiają tylko opinie z treścią: Google tylko 5 gwiazdek, Airbnb od 4,5/5, Booking od 9/10. */
+export const MIN_RATING = { google: 5, booking: 9, airbnb: 4.5 } as const
 
 /** Czy opinię wolno pokazać. Źródła bez progu (ręczne, inne) i opinie bez oceny przechodzą. */
 export function meetsMinRating(source?: string | null, rating?: number | null): boolean {

@@ -429,3 +429,11 @@ body:has(.mo-opowiesc) .mo-footer { margin-block-start: 0; padding-block: var(--
 .mo-opowiesc [data-block="peaksPanorama"] { touch-action: pan-y pinch-zoom; }
 body.is-pan-drag { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 body.is-pan-drag * { cursor: grabbing !important; }
+
+/* „Pokaż wszystkie opinie”: przycisk pod opiniami i lista w okienku (wszystkie opinie z bazy, bez losowania) */
+.mo-reviews__wszystkie { margin: var(--space-6) 0 0; text-align: center; }
+.mo-reviews--wszystkie { margin-block-start: 0; grid-template-columns: 1fr; }
+@media (min-width: 768px) { .mo-reviews--wszystkie { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .mo-reviews--wszystkie { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 767px) { .mo-reviews--wszystkie > li:nth-child(n + 7 of :not([hidden])) { display: revert; } }
+.mo-reviews--wszystkie .mo-review :is(blockquote, figcaption, p) { color: var(--color-atrament); text-shadow: none; font-size: var(--text-body-s); line-height: 1.5; }

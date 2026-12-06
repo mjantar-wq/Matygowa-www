@@ -15,6 +15,7 @@ import { AttractionPopup } from '@/components/effects/AttractionPopup'
 import { CountUp } from '@/components/effects/CountUp'
 import { HeroStage } from '@/components/effects/HeroStage'
 import { ReviewShuffle } from '@/components/effects/ReviewShuffle'
+import { GuideDialog } from '@/components/effects/GuideDialog'
 import { ScrollSteps } from '@/components/effects/ScrollSteps'
 import { heroSlides, sceneId } from '@/lib/scenes'
 import { href } from '@/i18n/routes'
@@ -328,6 +329,27 @@ async function Testimonials({ block, ctx }: Props<'testimonials'>) {
         ))}
       </ul>
       <ReviewShuffle count={10} />
+      {items.length > 10 ? (
+        <p className="mo-reviews__wszystkie">
+          <GuideDialog
+            href="#opinie"
+            label={`${ctx.locale === 'en' ? 'Show all reviews' : 'Pokaż wszystkie opinie'} (${items.length})`}
+            closeLabel={ctx.locale === 'en' ? 'Close' : 'Zamknij'}
+          >
+            <ul className="mo-reviews mo-reviews--wszystkie">
+              {items.map((x) => (
+                <li key={x.id} data-source={x.source ?? 'other'}>
+                  <figure className="mo-review">
+                    <SourceMark source={x.source} rating={x.rating} />
+                    <blockquote>„{x.quote}”</blockquote>
+                    <figcaption className="mo-card__meta">{x.author}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </GuideDialog>
+        </p>
+      ) : null}
     </Section>
   )
 }

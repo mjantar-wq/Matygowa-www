@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import { BookingBar } from '@/components/BookingBar'
 import { Credit, Media } from '@/components/Media'
-import { PromoMedia } from '@/components/PromoMedia'
+import { OfferItem } from '@/components/OfferItem'
 import { RichText } from '@/components/RichText'
 import { FaqStructuredData, plainText } from '@/components/StructuredData'
 import { PeaksPanorama, peakSvgId } from '@/components/PeaksPanorama'
@@ -21,9 +21,9 @@ import { heroSlides, sceneId } from '@/lib/scenes'
 import { href } from '@/i18n/routes'
 import { findMany, UNIT_ORDER } from '@/lib/cms'
 import { engineSettings, formatPrice } from '@/lib/booking'
-import { getServices, promoSeason } from '@/lib/icecoldres'
+import { getServices } from '@/lib/icecoldres'
 import { meetsMinRating } from '@/lib/reviews'
-import { getPromoCards, promoText } from '@/lib/promo-cards'
+import { getPromoCards } from '@/lib/promo-cards'
 import { fillText, termVars } from '@/lib/terms'
 import type { PageContext } from '@/lib/page'
 import type { Attraction, Page, Testimonial, Unit } from '@/payload-types'
@@ -392,21 +392,12 @@ async function OffersNews({ block, ctx }: Props<'offersNews'>) {
   return (
     <Section block={block}>
       <Heading eyebrow={block.eyebrow} heading={block.heading} />
-      <div className="mo-cards" style={FIT}>
-        {cards.map((card) => {
-          const p = card.promotion
-          return (
-          // karta prowadzi do oferty na stronie Oferty, gdzie od razu otwiera się jej okienko z opisem
-          <Link key={p.id} href={`${href(ctx.locale, 'offers')}#${p.id}`} className="mo-card" data-sezon-promo={promoSeason(p.season)}>
-            {/* zdjęcie z panelu, a bez niego prawdziwe zdjęcie domku */}
-            <div className="mo-card__media"><PromoMedia card={card} /></div>
-            <p className="mo-label">{promoText(p, ctx.locale).badge ?? ctx.t.offers.onlyHere}</p>
-            <h3 className="mo-h3">{promoText(p, ctx.locale).title}</h3>
-            <p>{promoText(p, ctx.locale).description}</p>
-          </Link>
-          )
-        })}
-      </div>
+      <ul className="mo-cards" role="list" style={FIT}>
+        {cards.map((card) => (
+          // klik otwiera okienko oferty od razu na głównej; link (#id) prowadzi do tej oferty na stronie Oferty
+          <OfferItem key={card.promotion.id} card={card} ctx={ctx} offersHref={href(ctx.locale, 'offers')} className="mo-oferta" linkClassName="mo-card" />
+        ))}
+      </ul>
       <SeasonOffersEmpty seasons={cards.map((c) => c.promotion.season)} ctx={ctx} />
     </Section>
   )

@@ -48,6 +48,7 @@ import * as migration_20261124_090000_polityka_bez_hotres from './20261124_09000
 import * as migration_20261205_100000_posredni_woloszyn_szczyt from './20261205_100000_posredni_woloszyn_szczyt';
 import * as migration_20261205_120000_woloszyn_podpis_wraca from './20261205_120000_woloszyn_podpis_wraca';
 import * as migration_20261205_110000_bialka_narty_link from './20261205_110000_bialka_narty_link';
+import * as migration_20261207_090000_regulamin_po_przegladzie_prawniczki from './20261207_090000_regulamin_po_przegladzie_prawniczki';
 
 export const migrations = [
   {
@@ -279,5 +280,10 @@ export const migrations = [
     up: migration_20261205_110000_bialka_narty_link.up,
     down: migration_20261205_110000_bialka_narty_link.down,
     name: '20261205_110000_bialka_narty_link'
+  },
+  {
+    up: migration_20261207_090000_regulamin_po_przegladzie_prawniczki.up,
+    down: migration_20261207_090000_regulamin_po_przegladzie_prawniczki.down,
+    name: '20261207_090000_regulamin_po_przegladzie_prawniczki'
   },
 ];

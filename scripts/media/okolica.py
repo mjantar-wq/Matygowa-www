@@ -30,11 +30,7 @@ LIC = {
 
 # plik, adres pliku, strona źródła, autor, licencja, kadr w pionie (0 = góra), alt PL, alt EN
 # Wolne licencje na razie bez zdjęć: Michał odrzucił 25.10 zdjęcia kolei (bez wagonika) i Morskiego Oka (słaba jakość).
-ZDJECIA = [
-    # 5.12: Jurgów Ski, zdjęcie z Wikimedia Commons (CC BY 3.0), podpis autora i link do pliku
-    ("A_jurgow-ski_2", "https://commons.wikimedia.org/wiki/Special:FilePath/Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG?width=1920", "https://commons.wikimedia.org/wiki/File:Stacja_Narciarska_Jurg%C3%B3w_-_czarna_trasa.JPG", "Happa111", "CC BY 3.0", .5,
-     "Kolej krzesełkowa nad szeroką, przygotowaną trasą w Jurgów Ski", "The chairlift above a wide, groomed run at Jurgów Ski"),
-]
+ZDJECIA = []
 
 # plik, adres pliku, strona źródła, obiekt (w podpisie), prawa, kadr w pionie, alt PL, alt EN
 OBIEKTY = [

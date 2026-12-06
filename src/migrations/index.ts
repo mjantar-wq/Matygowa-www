@@ -50,6 +50,7 @@ import * as migration_20261205_120000_woloszyn_podpis_wraca from './20261205_120
 import * as migration_20261205_110000_bialka_narty_link from './20261205_110000_bialka_narty_link';
 import * as migration_20261207_090000_regulamin_po_przegladzie_prawniczki from './20261207_090000_regulamin_po_przegladzie_prawniczki';
 import * as migration_20261207_091000_adres_spolki_jurowiecka from './20261207_091000_adres_spolki_jurowiecka';
+import * as migration_20261207_100000_jurgow_ski_bez_hawrania from './20261207_100000_jurgow_ski_bez_hawrania';
 
 export const migrations = [
   {
@@ -291,5 +292,10 @@ export const migrations = [
     up: migration_20261207_091000_adres_spolki_jurowiecka.up,
     down: migration_20261207_091000_adres_spolki_jurowiecka.down,
     name: '20261207_091000_adres_spolki_jurowiecka'
+  },
+  {
+    up: migration_20261207_100000_jurgow_ski_bez_hawrania.up,
+    down: migration_20261207_100000_jurgow_ski_bez_hawrania.down,
+    name: '20261207_100000_jurgow_ski_bez_hawrania'
   },
 ];

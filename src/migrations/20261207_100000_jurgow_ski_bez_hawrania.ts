@@ -14,6 +14,11 @@ async function swap(db: MigrateUpArgs['db'], pairs: typeof SWAP) {
       await db.run(sql.raw(`UPDATE \`${table}\` SET \`${col}\` = replace(\`${col}\`, ${q(from)}, ${q(to)}) WHERE instr(\`${col}\`, ${q(from)}) > 0`))
     }
   }
+  // 6.12 (Michał): zdjęcie z Wikimedia Commons jest nieatrakcyjne, znika z galerii Jurgów Ski (zostaje zdjęcie główne)
+  if (pairs === SWAP) {
+    await db.run(sql`DELETE FROM \`attractions_rels\` WHERE \`path\` = 'gallery' AND \`parent_id\` IN (SELECT \`id\` FROM \`attractions\` WHERE \`slug\` = 'jurgow-ski') AND \`media_id\` IN (SELECT \`id\` FROM \`media\` WHERE \`filename\` = 'A_jurgow-ski_2.webp')`)
+    await db.run(sql`DELETE FROM \`_attractions_v_rels\` WHERE \`path\` = 'version.gallery' AND \`parent_id\` IN (SELECT \`id\` FROM \`_attractions_v\` WHERE \`version_slug\` = 'jurgow-ski') AND \`media_id\` IN (SELECT \`id\` FROM \`media\` WHERE \`filename\` = 'A_jurgow-ski_2.webp')`)
+  }
   await db.run(sql`UPDATE \`attractions\` SET \`updated_at\` = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE \`slug\` = 'jurgow-ski'`)
 }
 

@@ -8,7 +8,7 @@ import type { Payload } from 'payload'
  * Google: Places API (New), Place Details z polem reviews (do 5 opinii „najtrafniejszych”; kolejne uruchomienia z czasem zbierają ich więcej).
  * Konfiguracja: GOOGLE_PLACES_API_KEY (sekret Workera) i GOOGLE_PLACE_ID (vars). Bez nich źródło jest pomijane.
  * Booking i Airbnb: przez IceColdRes (fetchChannelReviews), który pobiera je z Beds24; ręczne wpisy w panelu nadal działają.
- * Próg 9/10 (Booking) i 5/5 (Airbnb) działa też przy wyświetlaniu.
+ * Próg 9/10 (Booking) i 4,5/5 (Airbnb) działa też przy wyświetlaniu.
  * Pół na pół z Google losuje ReviewShuffle przy każdym wejściu.
  */
 export type FetchedReview = {

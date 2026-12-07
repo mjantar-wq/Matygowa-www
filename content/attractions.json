@@ -113,7 +113,7 @@
       "winter"
     ],
     "category": "ski",
-    "featured": false,
+    "featured": true,
     "distance_km": 13.6,
     "drive_min": 31,
     "distance_note": "Trasa drogowa wg OpenStreetMap (OSRM), 5.12.2026.",

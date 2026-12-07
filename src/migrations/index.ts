@@ -51,6 +51,7 @@ import * as migration_20261205_110000_bialka_narty_link from './20261205_110000_
 import * as migration_20261207_090000_regulamin_po_przegladzie_prawniczki from './20261207_090000_regulamin_po_przegladzie_prawniczki';
 import * as migration_20261207_091000_adres_spolki_jurowiecka from './20261207_091000_adres_spolki_jurowiecka';
 import * as migration_20261207_100000_jurgow_ski_bez_hawrania from './20261207_100000_jurgow_ski_bez_hawrania';
+import * as migration_20261207_120000_jurgow_ski_na_glownej from './20261207_120000_jurgow_ski_na_glownej';
 
 export const migrations = [
   {
@@ -297,5 +298,10 @@ export const migrations = [
     up: migration_20261207_100000_jurgow_ski_bez_hawrania.up,
     down: migration_20261207_100000_jurgow_ski_bez_hawrania.down,
     name: '20261207_100000_jurgow_ski_bez_hawrania'
+  },
+  {
+    up: migration_20261207_120000_jurgow_ski_na_glownej.up,
+    down: migration_20261207_120000_jurgow_ski_na_glownej.down,
+    name: '20261207_120000_jurgow_ski_na_glownej'
   },
 ];

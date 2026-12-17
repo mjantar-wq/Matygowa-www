@@ -82,7 +82,7 @@ export const Settings: GlobalConfig = {
           fields: [
             {
               name: 'cameraEnabled',
-              label: 'Pokazuj „Osada na żywo” (podgląd z kamery) na stronie Okolica',
+              label: 'Pokazuj „Osada na żywo” (podgląd z kamery) na stronie Osada',
               type: 'checkbox',
               defaultValue: false,
               admin: { description: 'Obraz co minutę wysyła Home Assistant z Osady (PUT /kamera/upload); strona go tylko wyświetla i nie zapisuje historii. Wyłączone: sekcja się nie pokazuje.' },

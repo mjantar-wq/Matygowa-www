@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { CameraSection } from '@/components/CameraSection'
 import { CmsPage, getPage } from '@/components/CmsPage'
 import { buildMetadata, pageContext, type LocaleParams } from '@/lib/page'
 
@@ -9,5 +10,10 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 }
 
 export default async function SettlementPage({ params }: LocaleParams) {
-  return <CmsPage route="settlement" ctx={await pageContext(params)} />
+  const ctx = await pageContext(params)
+  return (
+    <CmsPage route="settlement" ctx={ctx}>
+      <CameraSection ctx={ctx} />
+    </CmsPage>
+  )
 }

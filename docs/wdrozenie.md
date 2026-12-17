@@ -66,11 +66,11 @@ Bez sekretów CI działa, a krok wdrożenia jest pomijany z ostrzeżeniem.
 
 Home Assistant w Osadzie co minutę WYSYŁA jedną klatkę (JPEG) do Workera strony; strona tylko ją pokazuje. W sieci Osady nie ma otwartych portów, a kamery nie mają dostępu z internetu. Kod: `src/edge/camera.ts` (obsługa w `worker.ts`, przed OpenNext), `src/components/CameraLive.tsx` i `CameraSection.tsx` (sekcja na stronie Osada).
 
-- Wgrywanie: `PUT https://<host>/kamera/upload`, nagłówki `Authorization: Bearer <UPLOAD_TOKEN>` i `Content-Type: image/jpeg`, ciało = sam JPEG (od 1 KB do 3 MB). Odpowiedzi: 200 `ok`, 403 zły lub brak tokenu, 415 inny typ, 400 zły rozmiar.
-- Odczyt: `GET` i `HEAD https://<host>/kamera.jpg`: ostatnia klatka, `Cache-Control: public, max-age=30`, `Last-Modified`, `X-Image-Age` (s), `X-Image-Stale: 1` po 15 minutach bez nowej klatki; 404, gdy jeszcze nie ma obrazu.
-- Magazyn: R2 `matygowa-www-media`, jeden klucz `kamera/ostatni.jpg`, nadpisywany. Bez archiwum i historii klatek.
+- Wgrywanie: `PUT https://<host>/kamera/upload?size=2560` (najwyższa jakość) i `?size=1280` (telefony), nagłówki `Authorization: Bearer <UPLOAD_TOKEN>` i `Content-Type: image/jpeg`, ciało = sam JPEG (od 1 KB do 4 MB). Bez `size` to wersja 2560; inna wartość `size` → 400. Odpowiedzi: 200 `ok`, 403 zły lub brak tokenu, 415 inny typ, 400 zły rozmiar.
+- Odczyt: `GET` i `HEAD https://<host>/kamera.jpg` (wersja 2560) oraz `/kamera-1280.jpg` (wersja 1280): ostatnia klatka danej wersji, `Cache-Control: public, max-age=30`, `Last-Modified`, `X-Image-Age` (s), `X-Image-Stale: 1` po 15 minutach bez nowej klatki; 404, gdy jeszcze nie ma obrazu.
+- Magazyn: R2 `matygowa-www-media`, dwa klucze, `kamera/ostatni.jpg` (2560) i `kamera/ostatni-1280.jpg`, nadpisywane. Bez archiwum i historii klatek.
 - Sekret `UPLOAD_TOKEN` (Worker `matygowa-www`, typ Secret; losowy, min. 32 znaki, nigdy w repozytorium ani w logach). Bez niego każde wgrywanie dostaje 403.
-- Strona: włącznik i zdjęcie zastępcze w panelu: Ustawienia strony → Kamera (domyślnie wyłączone). Sekcja jest na stronie Osada; odświeżanie co 60 s tylko przy widocznej karcie, podmiana po wczytaniu; przy nieaktualnej klatce lub braku obrazu: zdjęcie zastępcze i „Podgląd chwilowo niedostępny”.
+- Strona: włącznik i zdjęcie zastępcze w panelu: Ustawienia strony → Kamera (domyślnie wyłączone). Sekcja jest na stronie Osada; obraz ze `srcset` (1280w/2560w) i `sizes`, więc telefon pobiera mniejszą wersję; odświeżanie co 60 s tylko przy widocznej karcie, podmiana po wczytaniu; przy nieaktualnej klatce lub braku obrazu: zdjęcie zastępcze i „Podgląd chwilowo niedostępny”.
 - Adresy: test `https://matygowa.audiowizard.pl/kamera/upload`, produkcja `https://matygowaosada.pl/kamera/upload`.
 
 Konfiguracja po wdrożeniu (bez nowego bucketu i bez nowej domeny: używamy istniejącego R2 i domeny strony):

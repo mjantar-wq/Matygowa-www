@@ -1,15 +1,18 @@
 // Podgląd z kamery Osady: odbiór ostatniej klatki z Home Assistanta i jej wydawanie stronie.
 // W sieci Osady nie ma otwartych portów: Home Assistant co minutę WYSYŁA klatkę (PUT /kamera/upload), strona tylko ją pokazuje.
-// Przechowujemy wyłącznie ostatnią klatkę (nadpisywana, bez archiwum): to widok na stronę, nie monitoring.
+// Przechowujemy wyłącznie ostatnią klatkę każdej wersji (nadpisywana, bez archiwum): to widok na stronę, nie monitoring.
 // Obsługa jest w Workerze przed OpenNext (worker.ts), więc nie budzi Next ani Payloada.
 
 export const CAMERA_UPLOAD_PATH = '/kamera/upload'
-export const CAMERA_IMAGE_PATH = '/kamera.jpg'
-export const CAMERA_KEY = 'kamera/ostatni.jpg'
+/** Dwie wersje ostatniej klatki: 2560 px (najwyższa jakość) i 1280 px (telefony). Wgrywanie bez ?size= to wersja 2560. */
+export const CAMERA_SIZES = ['2560', '1280'] as const
+export type CameraSize = (typeof CAMERA_SIZES)[number]
+export const CAMERA_IMAGE_PATHS: Record<string, CameraSize> = { '/kamera.jpg': '2560', '/kamera-1280.jpg': '1280' }
+export const cameraKey = (size: CameraSize) => (size === '2560' ? 'kamera/ostatni.jpg' : 'kamera/ostatni-1280.jpg')
 /** Klatka starsza niż tyle sekund jest „nieaktualna” (X-Image-Stale: 1), strona pokazuje wtedy zastępcze zdjęcie. */
 export const STALE_AFTER_S = 15 * 60
 export const MIN_BYTES = 1024
-export const MAX_BYTES = 3 * 1024 * 1024
+export const MAX_BYTES = 4 * 1024 * 1024
 
 type Env = CloudflareEnv & { UPLOAD_TOKEN?: string }
 
@@ -37,18 +40,21 @@ async function upload(request: Request, env: Env): Promise<Response> {
   if ((request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase() !== 'image/jpeg') return text('unsupported media type', 415)
   const declared = Number(request.headers.get('content-length'))
   if (Number.isFinite(declared) && declared > MAX_BYTES) return text('bad size', 400)
+  // inne wartości size niż 2560 i 1280 → 400; brak parametru to 2560 (zgodność z pierwszą wersją wysyłki)
+  const size = new URL(request.url).searchParams.get('size') ?? '2560'
+  if (!(CAMERA_SIZES as readonly string[]).includes(size)) return text('bad size', 400)
   const body = await request.arrayBuffer()
   if (body.byteLength < MIN_BYTES || body.byteLength > MAX_BYTES) return text('bad size', 400)
   // JPEG zaczyna się od FF D8 FF: odrzucamy cokolwiek innego pod nagłówkiem image/jpeg
   const head = new Uint8Array(body, 0, 3)
   if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) return text('unsupported media type', 415)
-  await env.R2.put(CAMERA_KEY, body, { httpMetadata: { contentType: 'image/jpeg' }, customMetadata: { receivedAt: String(Date.now()) } })
+  await env.R2.put(cameraKey(size as CameraSize), body, { httpMetadata: { contentType: 'image/jpeg' }, customMetadata: { receivedAt: String(Date.now()) } })
   return text('ok', 200)
 }
 
-async function image(request: Request, env: Env, now: number): Promise<Response> {
+async function image(request: Request, env: Env, now: number, size: CameraSize): Promise<Response> {
   if (request.method !== 'GET' && request.method !== 'HEAD') return text('method not allowed', 405, { allow: 'GET, HEAD' })
-  const obj = await env.R2.get(CAMERA_KEY)
+  const obj = await env.R2.get(cameraKey(size))
   if (!obj) return text('not found', 404, { 'access-control-allow-origin': '*' })
   const receivedAt = Number(obj.customMetadata?.receivedAt) || obj.uploaded.getTime()
   const age = Math.max(0, Math.round((now - receivedAt) / 1000))
@@ -70,6 +76,6 @@ async function image(request: Request, env: Env, now: number): Promise<Response>
 export async function handleCamera(request: Request, env: Env, now = Date.now()): Promise<Response | null> {
   const { pathname } = new URL(request.url)
   if (pathname === CAMERA_UPLOAD_PATH) return upload(request, env)
-  if (pathname === CAMERA_IMAGE_PATH) return image(request, env, now)
+  if (pathname in CAMERA_IMAGE_PATHS) return image(request, env, now, CAMERA_IMAGE_PATHS[pathname])
   return null
 }

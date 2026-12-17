@@ -11,11 +11,10 @@ let fetchMock: ReturnType<typeof vi.fn>
 const loaders: Array<() => void> = []
 
 function frame(headers: Record<string, string> = {}, status = 200) {
-  return new Response(status === 200 ? new Blob([new Uint8Array(2000)], { type: 'image/jpeg' }) : 'nie', {
-    status,
-    headers: { 'last-modified': 'Thu, 17 Dec 2026 14:00:00 GMT', ...headers },
-  })
+  // odpowiedź na HEAD: tylko nagłówki
+  return new Response(null, { status, headers: { 'last-modified': 'Thu, 17 Dec 2026 14:00:00 GMT', ...headers } })
 }
+const images: Array<{ srcset: string; sizes: string; src: string }> = []
 const flush = async () => {
   await act(async () => {
     for (let i = 0; i < 10; i++) await Promise.resolve()
@@ -31,15 +30,24 @@ beforeEach(() => {
   visibility = 'visible'
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visibility })
   loaders.length = 0
-  URL.createObjectURL = vi.fn(() => 'blob:x')
-  URL.revokeObjectURL = vi.fn()
+  images.length = 0
   vi.stubGlobal(
     'Image',
     class {
       onload: (() => void) | null = null
       onerror: (() => void) | null = null
-      set src(_v: string) {
+      srcset = ''
+      sizes = ''
+      currentSrc = '/kamera-1280.jpg?t=1'
+      constructor() {
+        images.push(this as unknown as (typeof images)[number])
+      }
+      set src(v: string) {
+        ;(this as unknown as { _src: string })._src = v
         loaders.push(() => this.onload?.())
+      }
+      get src() {
+        return (this as unknown as { _src: string })._src
       }
     },
   )
@@ -66,6 +74,16 @@ describe('CameraLive', () => {
     expect(screen.getByRole('img').getAttribute('alt')).toBe('Widok z kamery')
     expect(screen.getByText(/Ostatnia klatka: 15:00/)).toBeTruthy() // 14:00 UTC = 15:00 w zimie
     expect(screen.getByRole('img').getAttribute('loading')).toBe('lazy')
+  })
+  it('sprawdza aktualność przez HEAD i pobiera obraz ze srcset 1280w/2560w oraz sizes', async () => {
+    mount()
+    await flush()
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'HEAD' })
+    expect(images[0].srcset).toMatch(/^\/kamera-1280\.jpg\?t=\d+ 1280w, \/kamera\.jpg\?t=\d+ 2560w$/)
+    expect(images[0].sizes).toBe('(min-width: 1280px) 1200px, 100vw')
+    const img = screen.getByRole('img')
+    expect(img.getAttribute('srcset')).toBe(images[0].srcset)
+    expect(img.getAttribute('sizes')).toBe(images[0].sizes)
   })
   it('odświeża co minutę, z parametrem zaokrąglonym do minuty', async () => {
     mount()

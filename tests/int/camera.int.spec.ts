@@ -23,9 +23,9 @@ const jpeg = (size = 5000) => {
   b.set([0xff, 0xd8, 0xff, 0xe0])
   return b
 }
-const put = (body: BodyInit | null, headers: Record<string, string> = {}) =>
-  new Request('https://matygowa.audiowizard.pl/kamera/upload', { method: 'PUT', body, headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'image/jpeg', ...headers } })
-const get = (method = 'GET') => new Request('https://matygowa.audiowizard.pl/kamera.jpg', { method })
+const put = (body: BodyInit | null, headers: Record<string, string> = {}, query = '') =>
+  new Request(`https://matygowa.audiowizard.pl/kamera/upload${query}`, { method: 'PUT', body, headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'image/jpeg', ...headers } })
+const get = (method = 'GET', path = '/kamera.jpg') => new Request(`https://matygowa.audiowizard.pl${path}`, { method })
 
 describe('kamera: wgrywanie klatki', () => {
   it('nie dotyka innych adresów', async () => {
@@ -45,7 +45,7 @@ describe('kamera: wgrywanie klatki', () => {
     expect((await handleCamera(put(jpeg(), { 'content-type': 'image/png' }), fakeEnv().env))!.status).toBe(415)
     expect((await handleCamera(put(new Uint8Array(5000)), fakeEnv().env))!.status).toBe(415) // nie JPEG mimo nagłówka
   })
-  it('zły rozmiar (<1 KB, >3 MB) → 400', async () => {
+  it('zły rozmiar (<1 KB, >4 MB) → 400', async () => {
     const { env, store } = fakeEnv()
     expect((await handleCamera(put(jpeg(500)), env))!.status).toBe(400)
     expect((await handleCamera(put(jpeg(MAX_BYTES + 1)), env))!.status).toBe(400)
@@ -69,6 +69,40 @@ describe('kamera: wgrywanie klatki', () => {
     await handleCamera(put(jpeg(7000)), env)
     expect(store.size).toBe(1)
     expect((await (await handleCamera(get(), env))!.arrayBuffer()).byteLength).toBe(7000)
+  })
+})
+
+describe('kamera: dwie wersje klatki (?size=)', () => {
+  it('2560 i 1280 trafiają do osobnych miejsc, a /kamera.jpg i /kamera-1280.jpg oddają każda swoją', async () => {
+    const { env, store } = fakeEnv()
+    expect((await handleCamera(put(jpeg(9000), {}, '?size=2560'), env))!.status).toBe(200)
+    expect((await handleCamera(get('GET', '/kamera-1280.jpg'), env))!.status).toBe(404) // małej wersji jeszcze nie ma
+    expect((await handleCamera(put(jpeg(3000), {}, '?size=1280'), env))!.status).toBe(200)
+    expect(store.size).toBe(2)
+    expect((await (await handleCamera(get(), env))!.arrayBuffer()).byteLength).toBe(9000)
+    const small = (await handleCamera(get('GET', '/kamera-1280.jpg'), env))!
+    expect((await small.arrayBuffer()).byteLength).toBe(3000)
+    expect(small.headers.get('content-type')).toBe('image/jpeg')
+    expect(small.headers.get('x-image-age')).not.toBeNull()
+  })
+  it('bez size to wersja 2560; inna wartość size → 400', async () => {
+    const { env } = fakeEnv()
+    expect((await handleCamera(put(jpeg(), {}, ''), env))!.status).toBe(200)
+    expect((await handleCamera(get(), env))!.status).toBe(200)
+    expect((await handleCamera(get('GET', '/kamera-1280.jpg'), env))!.status).toBe(404)
+    for (const q of ['?size=640', '?size=', '?size=abc', '?size=1280x']) expect((await handleCamera(put(jpeg(), {}, q), env))!.status).toBe(400)
+  })
+  it('limit 4 MB dla obu wersji, token sprawdzany przed size', async () => {
+    const { env } = fakeEnv()
+    expect((await handleCamera(put(jpeg(MAX_BYTES), {}, '?size=2560'), env))!.status).toBe(200)
+    expect((await handleCamera(put(jpeg(MAX_BYTES + 1), {}, '?size=1280'), env))!.status).toBe(400)
+    expect((await handleCamera(put(jpeg(), { authorization: 'Bearer zly' }, '?size=640'), env))!.status).toBe(403)
+  })
+  it('stale działa osobno dla wersji 1280', async () => {
+    const { env } = fakeEnv()
+    await handleCamera(put(jpeg(), {}, '?size=1280'), env)
+    const stale = (await handleCamera(get('GET', '/kamera-1280.jpg'), env, Date.now() + (STALE_AFTER_S + 5) * 1000))!
+    expect(stale.headers.get('x-image-stale')).toBe('1')
   })
 })
 

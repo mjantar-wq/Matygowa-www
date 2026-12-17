@@ -16,29 +16,32 @@ type Props = {
   /** Język do formatu godziny (np. pl-PL, en-GB). */
   intl: string
   src?: string
+  smallSrc?: string
   intervalMs?: number
 }
 
-type Frame = { url: string; at: Date }
+type Frame = { src: string; srcSet: string; at: Date }
+
+/** Układ: sekcja ma szerokość kontenera (do ok. 1200 px), na telefonach całą szerokość okna. */
+const SIZES = '(min-width: 1280px) 1200px, 100vw'
 
 /** Godzina klatki w czasie Europe/Warsaw. */
 export const frameTime = (at: Date, intl: string) => new Intl.DateTimeFormat(intl, { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit' }).format(at)
 
 /**
  * „Osada na żywo”: ostatnia klatka z kamery, odświeżana co minutę tylko przy widocznej karcie.
- * Nowa klatka wczytuje się w tle (obiekt Image), a podmiana następuje dopiero po onload, więc obraz nie miga.
- * Klatka nieaktualna (X-Image-Stale: 1), brak klatki albo błąd sieci: zdjęcie zastępcze i tekst o niedostępności.
+ * Najpierw HEAD sprawdza aktualność klatki (X-Image-Stale) i godzinę, potem nowa klatka wczytuje się w tle (obiekt Image
+ * z srcset/sizes: telefon pobiera wersję 1280 px, szeroki ekran 2560 px), a podmiana następuje dopiero po onload, więc obraz nie miga.
+ * Klatka nieaktualna, brak klatki albo błąd sieci: zdjęcie zastępcze i tekst o niedostępności.
  */
-export function CameraLive({ labels, fallback, intl, src = '/kamera.jpg', intervalMs = 60_000 }: Props) {
+export function CameraLive({ labels, fallback, intl, src = '/kamera.jpg', smallSrc = '/kamera-1280.jpg', intervalMs = 60_000 }: Props) {
   const [frame, setFrame] = useState<Frame | null>(null)
   const [unavailable, setUnavailable] = useState(false)
-  const current = useRef<Frame | null>(null)
   const lastTry = useRef(0)
   const busy = useRef(false)
 
   useEffect(() => {
     let alive = true
-    const forget = (url?: string) => url && URL.revokeObjectURL(url)
 
     async function load() {
       if (busy.current) return
@@ -47,28 +50,26 @@ export function CameraLive({ labels, fallback, intl, src = '/kamera.jpg', interv
       try {
         // parametr zaokrąglony do minuty: przeglądarka i krawędź nie dostają tysiąca różnych adresów
         const minute = Math.floor(Date.now() / 60_000)
-        const res = await fetch(`${src}?t=${minute}`)
-        if (!res.ok || res.headers.get('x-image-stale') === '1') {
+        const head = await fetch(`${src}?t=${minute}`, { method: 'HEAD' })
+        if (!head.ok || head.headers.get('x-image-stale') === '1') {
           if (alive) setUnavailable(true)
           return
         }
-        const modified = res.headers.get('last-modified')
+        const modified = head.headers.get('last-modified')
         const at = modified ? new Date(modified) : new Date()
-        const url = URL.createObjectURL(await res.blob())
+        const srcSet = `${smallSrc}?t=${minute} 1280w, ${src}?t=${minute} 2560w`
         const img = new Image()
+        img.sizes = SIZES
         img.onload = () => {
-          if (!alive) return forget(url)
-          const previous = current.current
-          current.current = { url, at }
-          setFrame(current.current)
+          if (!alive) return
+          setFrame({ src: img.currentSrc || `${src}?t=${minute}`, srcSet, at })
           setUnavailable(false)
-          forget(previous?.url)
         }
         img.onerror = () => {
-          forget(url)
           if (alive) setUnavailable(true)
         }
-        img.src = url
+        img.srcset = srcSet
+        img.src = `${src}?t=${minute}`
       } catch {
         if (alive) setUnavailable(true)
       } finally {
@@ -90,17 +91,16 @@ export function CameraLive({ labels, fallback, intl, src = '/kamera.jpg', interv
       alive = false
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
-      forget(current.current?.url)
     }
-  }, [src, intervalMs])
+  }, [src, smallSrc, intervalMs])
 
   const live = frame && !unavailable
   return (
     <figure className="mo-kamera" data-stan={live ? 'live' : 'zastepczy'}>
       <div className="mo-kamera__kadr">
         {live ? (
-          // eslint-disable-next-line @next/next/no-img-element -- klatka z obiektu blob, nie z biblioteki mediów
-          <img src={frame.url} alt={labels.alt} loading="lazy" decoding="async" width={1920} height={1080} />
+          // eslint-disable-next-line @next/next/no-img-element -- klatka z kamery (Worker, src/edge/camera.ts), nie z biblioteki mediów
+          <img src={frame.src} srcSet={frame.srcSet} sizes={SIZES} alt={labels.alt} loading="lazy" decoding="async" width={1920} height={1080} />
         ) : (
           <>
             {fallback}

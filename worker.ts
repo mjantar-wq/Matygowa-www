@@ -22,7 +22,7 @@ const handler: OpenNext = {
 async function route(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url)
   // podgląd z kamery: odbiór klatki z Home Assistanta i jej wydawanie (src/edge/camera.ts)
-  if (pathname === '/kamera/upload' || pathname === '/kamera.jpg') {
+  if (pathname === '/kamera/upload' || pathname === '/kamera.jpg' || pathname === '/kamera-1280.jpg') {
     const res = await handleCamera(request, env)
     if (res) return res
   }

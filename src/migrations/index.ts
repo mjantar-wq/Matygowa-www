@@ -52,6 +52,7 @@ import * as migration_20261207_090000_regulamin_po_przegladzie_prawniczki from '
 import * as migration_20261207_091000_adres_spolki_jurowiecka from './20261207_091000_adres_spolki_jurowiecka';
 import * as migration_20261207_100000_jurgow_ski_bez_hawrania from './20261207_100000_jurgow_ski_bez_hawrania';
 import * as migration_20261207_120000_jurgow_ski_na_glownej from './20261207_120000_jurgow_ski_na_glownej';
+import * as migration_20261217_140000_kamera_na_stronie from './20261217_140000_kamera_na_stronie';
 
 export const migrations = [
   {
@@ -303,5 +304,10 @@ export const migrations = [
     up: migration_20261207_120000_jurgow_ski_na_glownej.up,
     down: migration_20261207_120000_jurgow_ski_na_glownej.down,
     name: '20261207_120000_jurgow_ski_na_glownej'
+  },
+  {
+    up: migration_20261217_140000_kamera_na_stronie.up,
+    down: migration_20261217_140000_kamera_na_stronie.down,
+    name: '20261217_140000_kamera_na_stronie'
   },
 ];

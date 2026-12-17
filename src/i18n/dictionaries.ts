@@ -25,6 +25,13 @@ const pl = {
   } satisfies Record<RouteKey, string>,
   // krótsze etykiety w górnym menu, żeby na laptopie (1280 px) mieściło się w jednej linii
   navMenu: { guide: 'FAQ' } as Partial<Record<RouteKey, string>>,
+  camera: {
+    title: 'Osada na żywo',
+    alt: 'Aktualny widok z kamery w Osadzie: zabudowania i panorama Tatr',
+    caption: 'Ostatnia klatka',
+    unavailable: 'Podgląd chwilowo niedostępny',
+    privacy: 'Obraz odświeża się co minutę i nie jest zapisywany: nie prowadzimy archiwum ani nagrań.',
+  },
   conditions: {
     title: 'Warunki narciarskie',
     description: 'Czynne wyciągi i trasy, śnieg na stoku i pogoda na trzy dni w Białce Tatrzańskiej, Jurgowie, na Polanie Szymoszkowej i Kasprowym Wierchu, odświeżane automatycznie.',
@@ -243,6 +250,13 @@ const en: Dictionary = {
     documents: 'Documents',
   },
   navMenu: { guide: 'FAQ' },
+  camera: {
+    title: 'The settlement live',
+    alt: 'Current view from the camera at the settlement: the houses and the Tatra panorama',
+    caption: 'Latest frame',
+    unavailable: 'Preview temporarily unavailable',
+    privacy: 'The image refreshes every minute and is not stored: we keep no archive or recordings.',
+  },
   conditions: {
     title: 'Ski conditions',
     description: 'Open lifts and runs, snow on the slope and a three-day forecast for Białka Tatrzańska, Jurgów, Polana Szymoszkowa and Kasprowy Wierch, updated automatically.',

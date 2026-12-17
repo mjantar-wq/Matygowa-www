@@ -343,3 +343,11 @@ body::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-e
 .mo-warunki__nota { margin-block-start: var(--space-5); max-inline-size: 60ch; }
 /* komputer: układ 2×2, a sekcje kart (nagłówek, status, model, dni, źródło) leżą w tych samych wierszach, więc brak danych zostawia puste miejsce zamiast przesuwać treść */
 @media (min-width: 768px) { .mo-warunki { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mo-warunki__karta { grid-row: span 6; display: grid; grid-template-rows: subgrid; row-gap: var(--space-4); } }
+
+/* Osada na żywo: podgląd z kamery (src/components/CameraLive.tsx) */
+.mo-kamera { margin: 0; display: grid; gap: var(--space-3); }
+.mo-kamera__kadr { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; border: 1px solid var(--color-linia); background: var(--color-powierzchnia); }
+.mo-kamera__kadr img, .mo-kamera__kadr .mo-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo-kamera__brak { position: absolute; inset-inline: 0; bottom: 0; margin: 0; padding: var(--space-3) var(--space-4); background: rgb(0 0 0 / 0.55); color: #fff; }
+.mo-kamera__podpis { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: baseline; }
+.mo-kamera__podpis small { opacity: 0.75; }

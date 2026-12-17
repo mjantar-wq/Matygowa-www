@@ -2331,6 +2331,14 @@ export interface Setting {
    * GA4 i piksel Meta działają jako tagi w GTM, tylko po zgodzie gościa (baner cookies). Puste pole: strona nie ładuje żadnych skryptów pomiarowych. Instrukcja: docs/pomiar.md.
    */
   gtmId?: string | null;
+  /**
+   * Obraz co minutę wysyła Home Assistant z Osady (PUT /kamera/upload); strona go tylko wyświetla i nie zapisuje historii. Wyłączone: sekcja się nie pokazuje.
+   */
+  cameraEnabled?: boolean | null;
+  /**
+   * Zdjęcie z galerii pokazywane z napisem „Podgląd chwilowo niedostępny”, gdy ostatnia klatka jest starsza niż 15 minut albo jej brak.
+   */
+  cameraFallback?: (number | null) | Media;
   seoTitle?: string | null;
   seoDescription?: string | null;
   seoImage?: (number | null) | Media;
@@ -2361,6 +2369,8 @@ export interface SettingsSelect<T extends boolean = true> {
         id?: T;
       };
   gtmId?: T;
+  cameraEnabled?: T;
+  cameraFallback?: T;
   seoTitle?: T;
   seoDescription?: T;
   seoImage?: T;

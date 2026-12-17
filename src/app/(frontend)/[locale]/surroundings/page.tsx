@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { AttractionEntry, attractionMeta, attractionSeason, sortAttractions } from '@/components/Attraction'
+import { CameraSection } from '@/components/CameraSection'
 import { CmsPage, getPage } from '@/components/CmsPage'
 import { AttractionPopup } from '@/components/effects/AttractionPopup'
 import { Media } from '@/components/Media'
@@ -23,6 +24,7 @@ export default async function SurroundingsPage({ params }: LocaleParams) {
   const attractions = sortAttractions(await findMany<Attraction>('attractions', ctx.locale, { depth: 1 }))
   return (
     <CmsPage route="surroundings" ctx={ctx}>
+      <CameraSection ctx={ctx} />
       {attractions.length ? (
         <section className="mo-section mo-container">
           <ul className="mo-cards mo-atrakcje" role="list">

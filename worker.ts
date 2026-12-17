@@ -1,4 +1,5 @@
 // Worker strony: obsługa żądań z OpenNext plus zadania zaplanowane (crons w wrangler.jsonc).
+import { handleCamera } from './src/edge/camera'
 import { MEDIA_PREFIX, serveMedia } from './src/edge/media'
 import { cacheablePage, servePage } from './src/edge/pages'
 import { closedRobots, withRobotsHeader, wwwRedirect } from './src/edge/hosts'
@@ -20,6 +21,11 @@ const handler: OpenNext = {
 
 async function route(request: Request, env: CloudflareEnv, ctx: ExecutionContext): Promise<Response> {
   const { pathname } = new URL(request.url)
+  // podgląd z kamery: odbiór klatki z Home Assistanta i jej wydawanie (src/edge/camera.ts)
+  if (pathname === '/kamera/upload' || pathname === '/kamera.jpg') {
+    const res = await handleCamera(request, env)
+    if (res) return res
+  }
   if (pathname.startsWith(MEDIA_PREFIX)) {
     const res = await serveMedia(request, env, ctx)
     if (res) return res

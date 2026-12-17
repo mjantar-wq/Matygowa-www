@@ -78,6 +78,25 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
+          label: 'Kamera',
+          fields: [
+            {
+              name: 'cameraEnabled',
+              label: 'Pokazuj „Osada na żywo” (podgląd z kamery) na stronie Okolica',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: { description: 'Obraz co minutę wysyła Home Assistant z Osady (PUT /kamera/upload); strona go tylko wyświetla i nie zapisuje historii. Wyłączone: sekcja się nie pokazuje.' },
+            },
+            {
+              name: 'cameraFallback',
+              label: 'Zdjęcie zastępcze (gdy kamera nie nadaje)',
+              type: 'upload',
+              relationTo: 'media',
+              admin: { description: 'Zdjęcie z galerii pokazywane z napisem „Podgląd chwilowo niedostępny”, gdy ostatnia klatka jest starsza niż 15 minut albo jej brak.' },
+            },
+          ],
+        },
+        {
           label: 'SEO',
           fields: [
             { name: 'seoTitle', label: 'Tytuł domyślny', type: 'text', localized: true },

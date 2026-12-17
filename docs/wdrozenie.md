@@ -62,6 +62,23 @@ Bez sekretów CI działa, a krok wdrożenia jest pomijany z ostrzeżeniem.
 - Webhook „treść zmieniona” (docs/integracja-strony.md w IceColdRes): `POST /api/revalidate/icecoldres`, podpis `X-IceColdRes-Signature` (HMAC-SHA256, ważny 5 minut), odświeża bufory zapytań według tematów (`property`, `unitTypes`, `photos`, `services`, `pricing`). Sekret: Cloudflare → Workers → `matygowa-www` → Settings → Variables and Secrets → Add → typ **Secret**, nazwa `SITE_WEBHOOK_SECRET`, ta sama wartość co w Workerze `icecoldres-api`. Bez sekretu adres odpowiada 503.
 - Newsletter w stopce: formularz wysyła zapis do `POST /api/newsletter`, a strona przekazuje go do IceColdRes (`/api/public/booking/newsletter`; potwierdzenie mailem, wysyłka i wypisanie przez Amazon SES po stronie IceColdRes). Opcjonalny sekret `SITE_API_SECRET` (typ **Secret**, ta sama wartość w Workerach `matygowa-www` i `icecoldres-api`) podpisuje zapytanie i przekazuje IP gościa, więc limit prób liczy się na gościa. Bez sekretu zapis działa, ale wszyscy goście dzielą jeden limit adresu Workera.
 
+## Podgląd z kamery („Osada na żywo”)
+
+Home Assistant w Osadzie co minutę WYSYŁA jedną klatkę (JPEG) do Workera strony; strona tylko ją pokazuje. W sieci Osady nie ma otwartych portów, a kamery nie mają dostępu z internetu. Kod: `src/edge/camera.ts` (obsługa w `worker.ts`, przed OpenNext), `src/components/CameraLive.tsx` i `CameraSection.tsx` (sekcja na stronie Okolica).
+
+- Wgrywanie: `PUT https://<host>/kamera/upload`, nagłówki `Authorization: Bearer <UPLOAD_TOKEN>` i `Content-Type: image/jpeg`, ciało = sam JPEG (od 1 KB do 3 MB). Odpowiedzi: 200 `ok`, 403 zły lub brak tokenu, 415 inny typ, 400 zły rozmiar.
+- Odczyt: `GET` i `HEAD https://<host>/kamera.jpg`: ostatnia klatka, `Cache-Control: public, max-age=30`, `Last-Modified`, `X-Image-Age` (s), `X-Image-Stale: 1` po 15 minutach bez nowej klatki; 404, gdy jeszcze nie ma obrazu.
+- Magazyn: R2 `matygowa-www-media`, jeden klucz `kamera/ostatni.jpg`, nadpisywany. Bez archiwum i historii klatek.
+- Sekret `UPLOAD_TOKEN` (Worker `matygowa-www`, typ Secret; losowy, min. 32 znaki, nigdy w repozytorium ani w logach). Bez niego każde wgrywanie dostaje 403.
+- Strona: włącznik i zdjęcie zastępcze w panelu: Ustawienia strony → Kamera (domyślnie wyłączone). Sekcja jest na stronie Okolica; odświeżanie co 60 s tylko przy widocznej karcie, podmiana po wczytaniu; przy nieaktualnej klatce lub braku obrazu: zdjęcie zastępcze i „Podgląd chwilowo niedostępny”.
+- Adresy: test `https://matygowa.audiowizard.pl/kamera/upload`, produkcja `https://matygowaosada.pl/kamera/upload`.
+
+Konfiguracja po wdrożeniu (bez nowego bucketu i bez nowej domeny: używamy istniejącego R2 i domeny strony):
+
+1. Wygeneruj token, np. `openssl rand -base64 36`, i wpisz go jako sekret: `wrangler secret put UPLOAD_TOKEN` (albo Cloudflare → Workers → `matygowa-www` → Settings → Variables and Secrets → Secret).
+2. W `secrets.yaml` Home Assistanta: `kamera_www_upload_auth: "Bearer <token>"` oraz adres wgrywania `https://matygowa.audiowizard.pl/kamera/upload` (po starcie produkcji `https://matygowaosada.pl/kamera/upload`).
+3. Po pierwszej klatce sprawdź `https://matygowa.audiowizard.pl/kamera.jpg`, potem włącz sekcję w panelu (Ustawienia strony → Kamera) i wybierz zdjęcie zastępcze z galerii.
+
 ## Szybkość strony (Worker, `src/edge/`)
 
 - **Bufor stron** (`src/edge/pages.ts`): gotowe strony dla gości leżą w pamięci podręcznej Cloudflare i w R2 (`_bufor/strony/`). Zapis w panelu, import treści i webhook IceColdRes podbijają wersję treści (`_bufor/wersja` w R2), więc zmiana jest widoczna od następnego wejścia. Strona starsza niż 5 minut idzie do gościa od razu, a nowa składa się w tle. Panel, `/api`, podgląd wersji roboczych i zalogowani redaktorzy omijają bufor. Nagłówek `x-bufor` mówi, skąd przyszła strona (`HIT`, `R2`, `MISS`, `…-ODSWIEZANIE`).

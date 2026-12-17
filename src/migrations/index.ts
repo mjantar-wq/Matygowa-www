@@ -53,6 +53,7 @@ import * as migration_20261207_091000_adres_spolki_jurowiecka from './20261207_0
 import * as migration_20261207_100000_jurgow_ski_bez_hawrania from './20261207_100000_jurgow_ski_bez_hawrania';
 import * as migration_20261207_120000_jurgow_ski_na_glownej from './20261207_120000_jurgow_ski_na_glownej';
 import * as migration_20261217_140000_kamera_na_stronie from './20261217_140000_kamera_na_stronie';
+import * as migration_20261217_170000_wlacz_osada_na_zywo from './20261217_170000_wlacz_osada_na_zywo';
 
 export const migrations = [
   {
@@ -309,5 +310,10 @@ export const migrations = [
     up: migration_20261217_140000_kamera_na_stronie.up,
     down: migration_20261217_140000_kamera_na_stronie.down,
     name: '20261217_140000_kamera_na_stronie'
+  },
+  {
+    up: migration_20261217_170000_wlacz_osada_na_zywo.up,
+    down: migration_20261217_170000_wlacz_osada_na_zywo.down,
+    name: '20261217_170000_wlacz_osada_na_zywo'
   },
 ];

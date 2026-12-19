@@ -442,3 +442,8 @@ body.is-pan-drag * { cursor: grabbing !important; }
    liczona od wysokości ekranu, żeby nagłówek sekcji, nazwa oferty i „Szczegóły” mieściły się na jednym ekranie. */
 [data-block="offersNews"] .mo-cards { grid-template-columns: repeat(auto-fill, min(100%, 20rem, 28svh)) !important; column-gap: var(--space-6); row-gap: var(--space-6); }
 [data-block="offersNews"] .mo-card__media { margin-bottom: var(--space-3); }
+
+/* „Tylko na naszej stronie”: nadtytuły czytelne na tle sceny (kolor i cień jak tytuły) i zawsze dwie linie wysokości,
+   żeby tytuły, opisy i „Szczegóły” stały w pionie na jednym poziomie także gdy nadtytuł zawija się (Michał, 19.12.2026). */
+[data-block="offersNews"] .mo-card__eyebrow { min-block-size: calc(2 * var(--text-label--line-height, 1.4) * var(--text-label, 0.75rem)); align-items: flex-end; }
+[data-block="offersNews"] .mo-card__eyebrow .mo-badge { color: var(--tekst, var(--color-na-zdjeciu)); text-shadow: var(--cien, 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 16px rgba(0, 0, 0, 0.5)); }

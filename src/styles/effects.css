@@ -445,5 +445,5 @@ body.is-pan-drag * { cursor: grabbing !important; }
 
 /* „Tylko na naszej stronie”: nadtytuły czytelne na tle sceny (kolor i cień jak tytuły) i zawsze dwie linie wysokości,
    żeby tytuły, opisy i „Szczegóły” stały w pionie na jednym poziomie także gdy nadtytuł zawija się (Michał, 19.12.2026). */
-[data-block="offersNews"] .mo-card__eyebrow { min-block-size: calc(2 * var(--text-label--line-height, 1.4) * 1em); align-items: flex-end; }
+[data-block="offersNews"] .mo-card__eyebrow { min-block-size: calc(2 * var(--text-label--line-height, 1.4) * var(--text-label, 0.75rem)); align-items: flex-end; }
 [data-block="offersNews"] .mo-card__eyebrow .mo-badge { color: var(--tekst, var(--color-na-zdjeciu)); text-shadow: var(--cien, 0 1px 2px rgba(0, 0, 0, 0.6), 0 2px 16px rgba(0, 0, 0, 0.5)); }

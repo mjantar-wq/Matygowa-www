@@ -104,7 +104,8 @@ export interface Promotion {
   excludedPeriods?: { from: string; to: string }[] | null
   /** warunki rabatu (szczegóły oferty na stronie) */
   discountBp?: number | null
-  amountOff?: number | null
+  /** rabat kwotowy: kwota w groszach, za pobyt albo za każdą noc (API: obiekt, nie liczba); starsze API mogło dać samą kwotę */
+  amountOff?: { amount: number; per: 'stay' | 'night' } | number | null
   freeNights?: number | null
   minNights?: number | null
   fromNight?: number | null

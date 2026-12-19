@@ -6,6 +6,7 @@ import { departureAfter } from '@/lib/availability'
 import { bookingUrl, engineSettings, formatPrice } from '@/lib/booking'
 import { promoSeason } from '@/lib/icecoldres'
 import type { PageContext } from '@/lib/page'
+import { amountOffTerm, depositTerm } from '@/lib/offer-terms'
 import { promoText, type PromoCard } from '@/lib/promo-cards'
 
 const fmtDate = (d: string, locale: Locale) =>
@@ -27,7 +28,7 @@ function OfferTerms({ card, ctx }: { card: PromoCard; ctx: PageContext }) {
   ]
   const conditions = [
     p.discountBp ? t.discount(p.discountBp / 100, p.fromNight && p.fromNight > 1 ? p.fromNight : null) : null,
-    p.amountOff ? t.amountOff(formatPrice(p.amountOff, l)) : null,
+    amountOffTerm(p.amountOff, t, (grosze) => formatPrice(grosze, l)),
     p.freeNights ? t.freeNights(p.freeNights) : null,
     p.minNights ? t.minNights(p.minNights) : null,
     p.minLeadDays ? t.minLead(p.minLeadDays) : null,
@@ -39,7 +40,7 @@ function OfferTerms({ card, ctx }: { card: PromoCard; ctx: PageContext }) {
   // warunki z liczb IceColdRes, bez czytania wpisanych tekstów (Michał, 26.10.2026); promocję z ofertą i ustawieniami składa IceColdRes
   const terms = (offer && p.terms?.[offer.id]) || offer?.terms
   const payment = [
-    terms?.depositBp ? t.deposit(terms.depositBp / 100) : null,
+    depositTerm(terms?.depositBp, t),
     terms?.balanceDueDaysBeforeArrival ? t.balance(terms.balanceDueDaysBeforeArrival) : null,
     card.onlinePayments ? t.online : null,
   ]

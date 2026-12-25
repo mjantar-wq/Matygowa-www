@@ -10,6 +10,8 @@
 }
 .mo-booking-ages { display: flex; flex-wrap: wrap; margin: 0; padding: 0; border: 1px solid var(--color-linia); border-block-start: 0; border-radius: 0 0 var(--radius-pole) var(--radius-pole); background: var(--color-powierzchnia); min-inline-size: 0; }
 .mo-booking-ages__title { display: block; flex: 1 0 100%; padding: var(--space-3) var(--space-5) var(--space-1); border-block-end: 1px solid var(--color-linia); }
+.mo-booking-ages__hint { display: block; flex: 1 0 100%; padding: 0 var(--space-5) var(--space-3); border-block-end: 1px solid var(--color-linia); color: var(--color-wyciszony); font-size: 0.875rem; }
+.mo-booking-ages__title { border-block-end: 0; padding-block-end: var(--space-1); }
 .mo-booking-ages .mo-field { flex: 1 1 10rem; border-block-end: 0; }
 .mo-booking-ages .mo-field:last-child { border-inline-end: 0; }
 /* Wiek dziecka (uwaga recenzenta 14.11.2026): wybór musi być czytelny na każdym tle, także po otwarciu listy.
